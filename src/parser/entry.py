@@ -83,6 +83,6 @@ def parse_entry_statement(
     context: StatementParseContext,
 ) -> EntryAction:
     # Consume the keyword
-    enum_value = context.line[0].value
+    enum_value = context.line[context.position].value
     context.position += 1
     return EntryAction(keyword_table[enum_value](context))

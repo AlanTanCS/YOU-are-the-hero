@@ -23,7 +23,7 @@ class ListIndex(ASTNode):
 
 @dataclass
 class ListGet(ASTNode):
-    identifier: Identifier | ListLiteral
+    target: Identifier | ListLiteral
     index: ListIndex
 
 
@@ -49,4 +49,4 @@ class ListRemove(ASTNode):
 
 @dataclass
 class ListLength(ASTNode):
-    identifier: Identifier | ListLiteral
+    target: Identifier | ListLiteral

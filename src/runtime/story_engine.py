@@ -104,7 +104,6 @@ class StoryEngine:
         # Scan and parse
         for scene in self.story.scenes:
             self.parse_scene(scene)
-
         # Semantic analysis
         for scene in self.story.ast_tree.scene_files:
             decl_visitor = DeclarationAnalyzer(

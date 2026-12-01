@@ -54,15 +54,12 @@ def parse_print(context: StatementParseContext) -> PrintStatement:
 def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
     operands = []
     operators = []
-    action = []
     then_found = False
     while context.position < len(context.line):
         if context.line[context.position].value == SceneKeywords.THEN:
             then_found = True
             context.position += 1
-            continue
-        if then_found:
-            action.append(context.line[context.position])
+            break
         else:
             if context.line[context.position].type in Types.COMPARISON_OPERATOR:
                 operators.append(
@@ -95,18 +92,15 @@ def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
             context.exception_context, SceneKeywords.THEN
         )
 
-    if action[0].type not in Types.KEYWORD:
+    if context.line[context.position].type not in Types.KEYWORD:
         raise syntax_exception.UnknownKeywordException(
-            context.exception_context, action[0].value
+            context.exception_context, context.line[context.position].value
         )
 
-    if action[0].namespace is None:
-        raise RuntimeError(
-            "Internal error: Cannot have a keyword without assigned namespace"
-        )
-    context.line = action
-    context.position = 0
-    action = context.dispatch[action[0].namespace](context)
+    # Consume "Then"
+    namespace = context.line[context.position].namespace
+    assert namespace, "Internal error: Cannot have a keyword without a namespace"
+    action = context.dispatch[namespace](context)
 
     return ConditionalStatement(
         Comparison(operands, operators), cast(SceneAction, action)
@@ -114,11 +108,11 @@ def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
 
 
 def parse_goto(context: StatementParseContext) -> GotoStatement:
-    if context.line[1].value not in GotoType:
+    if context.line[context.position].value not in GotoType:
         raise syntax_exception.UnknownKeywordException(
-            context.exception_context, context.line[1].value
+            context.exception_context, context.line[context.position].value
         )
-    type = GotoType(context.line[1].value)
+    type = GotoType(context.line[context.position].value)
     context.position += 1
 
     identifier = parse_identifier(context)
@@ -188,7 +182,7 @@ def parse_scene_statement(
     context: StatementParseContext,
 ) -> SceneAction | NodeDeclaration:
     # Consume the keyword
-    enum_value = context.line[0].value
+    enum_value = context.line[context.position].value
     context.position += 1
     return_value = keyword_table[enum_value](context)
     if isinstance(return_value, NodeDeclaration):

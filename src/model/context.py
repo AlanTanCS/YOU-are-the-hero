@@ -22,7 +22,7 @@ class StatementExecutionContext(Generic[T]):
     exception_context: ExceptionContext
     story: Story
     statement: T
-    dispatch: Callable[[StatementExecutionContext], None | int | str] | None = None
+    dispatch: Callable[[StatementExecutionContext], None | ASTNode | int | str]
 
 
 @dataclass

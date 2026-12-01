@@ -9,6 +9,7 @@ from model.ast_nodes.values import (
     BinaryExpression,
     Expression,
     ExpressionValue,
+    Function,
 )
 from model.syntax import (
     ArithmeticOperators,
@@ -147,7 +148,7 @@ def resolve_operation(
 
 def resolve_value(
     root: ASTNode, symbol_table: dict, exception_context: ExceptionContext
-) -> Integer | String | ListLiteral:
+) -> Integer | String | ListLiteral | Function:
     if isinstance(root, Identifier):
         if root.value not in symbol_table:
             raise variable_exception.VariableNotSetException(
@@ -165,7 +166,8 @@ def resolve_value(
         )
     else:
         # Node is primative or list
-        assert isinstance(root, Integer | String | ListLiteral | bool), (
+        assert isinstance(root, Integer | String | ListLiteral | bool | Function), (
             f"Internal error: Cannot resolve value {type(root)}"
         )
+
         return root

@@ -1,8 +1,9 @@
 from collections.abc import Callable
+from typing import cast
 
 from model.ast_nodes import ASTNode
 from model.ast_nodes.collections import ListLiteral
-from model.ast_nodes.primatives import String
+from model.ast_nodes.primatives import Integer, String
 from model.ast_nodes.scene import (
     ConditionalStatement,
     GotoStatement,
@@ -11,6 +12,7 @@ from model.ast_nodes.scene import (
     PrintStatement,
     SetStatement,
 )
+from model.ast_nodes.values import Function
 from model.context import StatementExecutionContext
 from runtime.resolve_values import resolve_operation, resolve_value
 
@@ -34,15 +36,23 @@ def handle_print(context: StatementExecutionContext) -> None:
         variables,
         context.exception_context,
     )
+    if isinstance(resolved_value, Function):
+        context.statement = resolved_value.function
+        value = context.dispatch(context)
+        value = cast(ASTNode, value)
+        resolved_value = resolve_value(value, variables, context.exception_context)
+
+    assert isinstance(resolved_value, ListLiteral | Integer | String)
     if isinstance(resolved_value, ListLiteral):
         print_list(resolved_value)
     else:
         print(resolved_value.value)
 
 
-def handle_conditional(context: StatementExecutionContext) -> None | int | str:
+def handle_conditional(
+    context: StatementExecutionContext,
+) -> None | ASTNode | int | str:
     assert context.story.scene_info, "Internal Error: No scene info"
-    assert context.dispatch, "Internal Error: Execution dispatch not set"
     # Merge local and global varaibles to resolve values
     variables = context.story.scene_info.variable_table | context.story.global_variables
     operands = context.statement.comparison.operands
@@ -98,7 +108,7 @@ def handle_set(context: StatementExecutionContext) -> None:
 
 
 keyword_table: dict[
-    type[(ASTNode)], Callable[[StatementExecutionContext], None | int | str]
+    type[(ASTNode)], Callable[[StatementExecutionContext], None | ASTNode | int | str]
 ] = {
     PrintStatement: handle_print,
     ConditionalStatement: handle_conditional,
@@ -110,7 +120,7 @@ keyword_table: dict[
 
 def handle_scene_keyword(
     context: StatementExecutionContext,
-) -> None | int | str:
+) -> None | ASTNode | int | str:
 
     # Remove the outer SceneAction
     context.statement = context.statement.action

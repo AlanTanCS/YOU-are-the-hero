@@ -14,9 +14,25 @@ from model.context import StatementExecutionContext
 from runtime.resolve_values import resolve_value
 
 
-def handle_get(context: StatementExecutionContext) -> None:
-    # TODO fix bug regarding parsing
-    pass
+def handle_get(context: StatementExecutionContext) -> ASTNode:
+    assert context.story.scene_info, "Internal Error: No scene info"
+    # Merge local and global varaibles to resolve values
+    variables = context.story.scene_info.variable_table | context.story.global_variables
+    target = context.statement.target
+
+    index = resolve_value(
+        context.statement.index.index, variables, context.exception_context
+    )
+
+    if isinstance(target, Identifier):
+        target = resolve_value(target, variables, context.exception_context)
+
+    assert isinstance(target, ListLiteral), (
+        "Internal Error: We should not have a non list literal"
+    )
+    assert isinstance(index, Integer), "Internal Error: We should have an integer"
+
+    return target.list[index.value]
 
 
 def handle_set(context: StatementExecutionContext) -> None:
@@ -81,12 +97,25 @@ def handle_remove(context: StatementExecutionContext) -> None:
     target.list.pop(index.value)
 
 
-def handle_length(context: StatementExecutionContext) -> None:
-    # TODO fix bug regarding parsing
-    pass
+def handle_length(context: StatementExecutionContext) -> ASTNode:
+    assert context.story.scene_info, "Internal Error: No scene info"
+    # Merge local and global varaibles to resolve values
+    variables = context.story.scene_info.variable_table | context.story.global_variables
+    target = context.statement.target
+
+    if isinstance(target, Identifier):
+        target = resolve_value(target, variables, context.exception_context)
+
+    assert isinstance(target, ListLiteral), (
+        "Internal Error: We should not have a non list literal"
+    )
+
+    return Integer(len(target.list))
 
 
-keyword_table: dict[type[(ASTNode)], Callable[[StatementExecutionContext], None]] = {
+keyword_table: dict[
+    type[(ASTNode)], Callable[[StatementExecutionContext], None | ASTNode]
+] = {
     ListGet: handle_get,
     ListSet: handle_set,
     ListInsert: handle_insert,
@@ -97,8 +126,8 @@ keyword_table: dict[type[(ASTNode)], Callable[[StatementExecutionContext], None]
 
 def handle_list_keyword(
     context: StatementExecutionContext,
-) -> None:
+) -> None | ASTNode:
 
     # Remove the outer ListStatement
     context.statement = context.statement.statement
-    keyword_table[type(context.statement)](context)
+    return keyword_table[type(context.statement)](context)

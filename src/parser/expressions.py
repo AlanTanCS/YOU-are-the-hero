@@ -1,5 +1,13 @@
+from typing import cast
+
 from exceptions import syntax_exception
-from model.ast_nodes.values import BinaryExpression, Expression, ExpressionValue
+from model.ast_nodes.listnodes import ListGet, ListLength, ListStatement
+from model.ast_nodes.values import (
+    BinaryExpression,
+    Expression,
+    ExpressionValue,
+    Function,
+)
 from model.context import StatementParseContext
 from model.syntax import ArithmeticOperators, MultiplicationOperators
 from model.value_types import Types
@@ -57,8 +65,12 @@ def parse_expr_value(
         context.position += 1
         return ExpressionValue(parse_primative(current_token))
     elif current_token.type == Types.KEYWORD:
-        # TODO Implement column on StatementParseContext
-        pass
+        assert current_token.namespace, (
+            "Internal error: Cannot have a keyword without a namespace"
+        )
+        value = context.dispatch[current_token.namespace](context)
+        value = cast(ListGet | ListLength, value)
+        return ExpressionValue(Function(value))
 
     if current_token.type == Types.EXPRESSION_START:
         context.position += 1
