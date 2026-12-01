@@ -55,12 +55,10 @@ def parse_combat_list(context: StatementParseContext) -> CombatList:
 
 
 def parse_global(context: StatementParseContext) -> GlobalDeclaration:
-    position = 1
+    identifier = parse_identifier(context)
+    value = parse_value(context)
 
-    identifier, position = parse_identifier(context, position)
-    value, position = parse_value(context, position)
-
-    if len(context.line) != position:
+    if len(context.line) != context.position:
         raise argument_exception.InvalidNumberOfArgumentsException(
             context.exception_context, 2, len(context.line) - 1
         )
@@ -84,5 +82,7 @@ keyword_table: dict[
 def parse_entry_statement(
     context: StatementParseContext,
 ) -> EntryAction:
+    # Consume the keyword
     enum_value = context.line[0].value
+    context.position += 1
     return EntryAction(keyword_table[enum_value](context))

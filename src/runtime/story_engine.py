@@ -91,6 +91,9 @@ class StoryEngine:
         self.validate_story()
 
         # initial scene
+        if len(self.story.scenes) == 0:
+            print("No scenes found!")
+            return
         initial_scene = self.story.get_scene(0)
         self.set_scene(initial_scene)
         self.run_scene()

@@ -6,28 +6,27 @@ from parser.expressions import parse_expression
 from parser.primatives import parse_primative
 
 
-def parse_list_literal(
-    context: StatementParseContext, position: int
-) -> tuple[ListLiteral, int]:
+def parse_list_literal(context: StatementParseContext) -> ListLiteral:
     out = []
-    while position < len(context.line):
-        if context.line[position].type == Types.LIST_START:
-            nested_list, position = parse_list_literal(context, position + 1)
+    while context.position < len(context.line):
+        if context.line[context.position].type == Types.LIST_START:
+            context.position += 1
+            nested_list = parse_list_literal(context)
             out.append(nested_list)
-        elif context.line[position].type == Types.LIST_END:
-            return ListLiteral(out), position
-        elif context.line[position].type in (
+        elif context.line[context.position].type == Types.LIST_END:
+            return ListLiteral(out)
+        elif context.line[context.position].type in (
             Types.STRING,
             Types.INTEGER,
             Types.VARIABLE,
         ):
-            out.append(parse_primative(context.line[position]))
-        elif context.line[position].type == Types.EXPRESSION_START:
-            expr, position = parse_expression(context, position)
-            position -= 1
+            out.append(parse_primative(context.line[context.position]))
+        elif context.line[context.position].type == Types.EXPRESSION_START:
+            expr = parse_expression(context)
+            context.position -= 1
             out.append(expr)
         else:
             raise syntax_exception.InvalidListException(context.exception_context)
-        position += 1
+        context.position += 1
 
     raise syntax_exception.InvalidListException(context.exception_context)

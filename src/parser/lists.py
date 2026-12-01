@@ -22,48 +22,44 @@ from parser.parser_helper import parse_value
 from parser.primatives import parse_primative
 
 
-def parse_target(
-    context: StatementParseContext, position: int
-) -> tuple[Identifier | ListLiteral, int]:
+def parse_target(context: StatementParseContext) -> Identifier | ListLiteral:
 
-    if context.line[position].type == Types.VARIABLE:
-        target = parse_primative(context.line[position])
+    if context.line[context.position].type == Types.VARIABLE:
+        target = parse_primative(context.line[context.position])
         assert isinstance(target, Identifier)
-    elif context.line[position].type == Types.LIST_START:
-        position += 1
-        target, position = parse_list_literal(context, position)
+    elif context.line[context.position].type == Types.LIST_START:
+        context.position += 1
+        target = parse_list_literal(context)
     else:
         raise type_exception.UnexpectedTypeException(
             context.exception_context,
             [Identifier.__name__, ListLiteral.__name__],
         )
 
-    position += 1
-    return target, position
+    context.position += 1
+    return target
 
 
-def parse_list_index(
-    context: StatementParseContext, position: int
-) -> tuple[ListIndex, int]:
+def parse_list_index(context: StatementParseContext) -> ListIndex:
 
-    if context.line[position].type in (Types.INTEGER, Types.VARIABLE):
-        source = parse_primative(context.line[position])
+    if context.line[context.position].type in (Types.INTEGER, Types.VARIABLE):
+        source = parse_primative(context.line[context.position])
         assert not isinstance(source, String)
-        position += 1
-    elif context.line[position].type == Types.EXPRESSION_START:
-        source, position = parse_expression(context, position)
+        context.position += 1
+    elif context.line[context.position].type == Types.EXPRESSION_START:
+        source = parse_expression(context)
 
-    return ListIndex(source), position
+    return ListIndex(source)
 
 
 def parse_target_index(
     context: StatementParseContext,
 ) -> tuple[Identifier | ListLiteral, ListIndex]:
-    target, position = parse_target(context, 1)
+    target = parse_target(context)
 
-    index, position = parse_list_index(context, position)
+    index = parse_list_index(context)
 
-    if position != len(context.line):
+    if context.position != len(context.line):
         raise argument_exception.InvalidNumberOfArgumentsException(
             context.exception_context, 2, len(context.line) - 1
         )
@@ -74,13 +70,13 @@ def parse_target_index(
 def parse_target_index_source(
     context: StatementParseContext,
 ) -> tuple[Identifier | ListLiteral, ListIndex, Value]:
-    target, position = parse_target(context, 1)
+    target = parse_target(context)
 
-    index, position = parse_list_index(context, position)
+    index = parse_list_index(context)
 
-    source, position = parse_value(context, position)
+    source = parse_value(context)
 
-    if position != len(context.line):
+    if context.position != len(context.line):
         raise argument_exception.InvalidNumberOfArgumentsException(
             context.exception_context, 3, len(context.line) - 1
         )
@@ -113,9 +109,9 @@ def parse_remove(context: StatementParseContext) -> ListRemove:
 
 
 def parse_length(context: StatementParseContext) -> ListLength:
-    target, position = parse_target(context, 1)
+    target = parse_target(context)
 
-    if position != len(context.line):
+    if context.position != len(context.line):
         raise argument_exception.InvalidNumberOfArgumentsException(
             context.exception_context, 1, len(context.line) - 1
         )
@@ -141,5 +137,7 @@ keyword_table: dict[
 def parse_list_statement(
     context: StatementParseContext,
 ) -> ListStatement:
+    # Consume the keyword
     enum_value = context.line[0].value
+    context.position += 1
     return ListStatement(keyword_table[enum_value](context))

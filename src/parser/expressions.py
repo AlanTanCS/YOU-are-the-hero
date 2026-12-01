@@ -6,70 +6,71 @@ from model.value_types import Types
 from parser.primatives import parse_primative
 
 
-def parse_expression(
-    context: StatementParseContext, position: int
-) -> tuple[Expression, int]:
+def parse_expression(context: StatementParseContext) -> Expression:
 
-    expression, position = parse_additive_expr(context, position)
-    return Expression(expression), position
+    expression = parse_additive_expr(context)
+    return Expression(expression)
 
 
 def parse_additive_expr(
-    context: StatementParseContext, position: int
-) -> tuple[BinaryExpression | ExpressionValue, int]:
-    left, position = parse_mult_expr(context, position)
+    context: StatementParseContext,
+) -> BinaryExpression | ExpressionValue:
+    left = parse_mult_expr(context)
 
     while (
-        position < len(context.line)
-        and context.line[position].type in Types.ARITHMETIC_OPERATOR
+        context.position < len(context.line)
+        and context.line[context.position].type in Types.ARITHMETIC_OPERATOR
     ):
-        operator = context.line[position]
-        position += 1
+        operator = context.line[context.position]
+        context.position += 1
 
-        right, position = parse_mult_expr(context, position)
+        right = parse_mult_expr(context)
         left = BinaryExpression(left, ArithmeticOperators(operator.value), right)
 
-    return left, position
+    return left
 
 
 def parse_mult_expr(
-    context: StatementParseContext, position: int
-) -> tuple[BinaryExpression | ExpressionValue, int]:
-    left, position = parse_expr_value(context, position)
+    context: StatementParseContext,
+) -> BinaryExpression | ExpressionValue:
+    left = parse_expr_value(context)
 
     while (
-        position < len(context.line)
-        and context.line[position].type in Types.MULTIPLICATION_OPERATOR
+        context.position < len(context.line)
+        and context.line[context.position].type in Types.MULTIPLICATION_OPERATOR
     ):
-        operator = context.line[position]
-        position += 1
+        operator = context.line[context.position]
+        context.position += 1
 
-        right, position = parse_expr_value(context, position)
+        right = parse_expr_value(context)
         left = BinaryExpression(left, MultiplicationOperators(operator.value), right)
 
-    return left, position
+    return left
 
 
 def parse_expr_value(
-    context: StatementParseContext, position: int
-) -> tuple[BinaryExpression | ExpressionValue, int]:
-    current_token = context.line[position]
+    context: StatementParseContext,
+) -> BinaryExpression | ExpressionValue:
+    current_token = context.line[context.position]
 
     if current_token.type in (Types.STRING, Types.INTEGER, Types.VARIABLE):
-        return ExpressionValue(parse_primative(current_token)), position + 1
+        context.position += 1
+        return ExpressionValue(parse_primative(current_token))
     elif current_token.type == Types.KEYWORD:
         # TODO Implement column on StatementParseContext
         pass
 
     if current_token.type == Types.EXPRESSION_START:
-        expression, position = parse_additive_expr(context, position + 1)
+        context.position += 1
+        expression = parse_additive_expr(context)
 
         if (
-            position >= len(context.line)
-            or context.line[position].type != Types.EXPRESSION_END
+            context.position >= len(context.line)
+            or context.line[context.position].type != Types.EXPRESSION_END
         ):
             raise SyntaxError("Expected closing parenthesis")
 
-        return expression, position + 1
+        context.position += 1
+        return expression
 
     raise syntax_exception.InvalidExpressionException(context.exception_context)

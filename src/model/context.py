@@ -36,6 +36,7 @@ class StatementParseContext:
             EntryAction | ListStatement | SceneAction | NodeDeclaration,
         ],
     ]
+    position: int = 0
 
 
 @dataclass

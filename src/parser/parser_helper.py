@@ -11,17 +11,20 @@ from parser.primatives import parse_primative
 
 def parse_value(
     context: StatementParseContext,
-    position: int,
-) -> tuple[Value, int]:
-    if context.line[position].type in (Types.STRING, Types.VARIABLE, Types.INTEGER):
-        source = parse_primative(context.line[position])
-        position += 1
-    elif context.line[position].type == Types.EXPRESSION_START:
-        source, position = parse_expression(context, position)
-    elif context.line[position].type == Types.LIST_START:
-        position += 1
-        source, position = parse_list_literal(context, position)
-        position += 1
+) -> Value:
+    if context.line[context.position].type in (
+        Types.STRING,
+        Types.VARIABLE,
+        Types.INTEGER,
+    ):
+        source = parse_primative(context.line[context.position])
+        context.position += 1
+    elif context.line[context.position].type == Types.EXPRESSION_START:
+        source = parse_expression(context)
+    elif context.line[context.position].type == Types.LIST_START:
+        context.position += 1
+        source = parse_list_literal(context)
+        context.position += 1
     else:
         raise type_exception.UnexpectedTypeException(
             context.exception_context,
@@ -34,16 +37,16 @@ def parse_value(
             ],
         )
 
-    return Value(source), position
+    return Value(source)
 
 
 def parse_identifier(
     context: StatementParseContext,
-    position: int,
-) -> tuple[Identifier, int]:
+) -> Identifier:
 
-    if context.line[position].type == Types.VARIABLE:
-        return Identifier(context.line[position].value), position + 1
+    if context.line[context.position].type == Types.VARIABLE:
+        context.position += 1
+        return Identifier(context.line[context.position - 1].value)
 
     raise type_exception.UnexpectedTypeException(
         context.exception_context, [Identifier.__name__]

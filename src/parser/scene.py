@@ -26,9 +26,11 @@ from parser.primatives import parse_primative
 
 
 def parse_node(context: StatementParseContext) -> NodeDeclaration:
-
-    position = 1
-    if context.line[position].type in (Types.STRING, Types.VARIABLE, Types.INTEGER):
+    if context.line[context.position].type in (
+        Types.STRING,
+        Types.VARIABLE,
+        Types.INTEGER,
+    ):
         location = parse_primative(context.line[1])
         if isinstance(location, Identifier):
             return NodeDeclaration(Name(location))
@@ -39,9 +41,9 @@ def parse_node(context: StatementParseContext) -> NodeDeclaration:
 
 
 def parse_print(context: StatementParseContext) -> PrintStatement:
-    target, position = parse_value(context, 1)
+    target = parse_value(context)
 
-    if position != len(context.line):
+    if context.position != len(context.line):
         raise argument_exception.InvalidNumberOfArgumentsException(
             context.exception_context, 1, len(context.line) - 1
         )
@@ -50,31 +52,32 @@ def parse_print(context: StatementParseContext) -> PrintStatement:
 
 
 def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
-    position = 1
     operands = []
     operators = []
     action = []
     then_found = False
-    while position < len(context.line):
-        if context.line[position].value == SceneKeywords.THEN:
+    while context.position < len(context.line):
+        if context.line[context.position].value == SceneKeywords.THEN:
             then_found = True
-            position += 1
+            context.position += 1
             continue
         if then_found:
-            action.append(context.line[position])
+            action.append(context.line[context.position])
         else:
-            if context.line[position].type in Types.COMPARISON_OPERATOR:
-                operators.append(ComparisonOperators(context.line[position].value))
-            elif context.line[position].type == Types.EXPRESSION_START:
-                expr, position = parse_expression(context, position)
+            if context.line[context.position].type in Types.COMPARISON_OPERATOR:
+                operators.append(
+                    ComparisonOperators(context.line[context.position].value)
+                )
+            elif context.line[context.position].type == Types.EXPRESSION_START:
+                expr = parse_expression(context)
                 operands.append(expr)
                 continue
-            elif context.line[position].type in (
+            elif context.line[context.position].type in (
                 Types.INTEGER,
                 Types.STRING,
                 Types.VARIABLE,
             ):
-                operands.append(parse_primative(context.line[position]))
+                operands.append(parse_primative(context.line[context.position]))
             else:
                 raise type_exception.UnexpectedTypeException(
                     context.exception_context,
@@ -85,7 +88,7 @@ def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
                         Expression.__name__,
                     ],
                 )
-        position += 1
+        context.position += 1
 
     if not then_found:
         raise syntax_exception.MissingKeywordException(
@@ -102,6 +105,7 @@ def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
             "Internal error: Cannot have a keyword without assigned namespace"
         )
     context.line = action
+    context.position = 0
     action = context.dispatch[action[0].namespace](context)
 
     return ConditionalStatement(
@@ -110,19 +114,16 @@ def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
 
 
 def parse_goto(context: StatementParseContext) -> GotoStatement:
-
-    position = 1
-
     if context.line[1].value not in GotoType:
         raise syntax_exception.UnknownKeywordException(
             context.exception_context, context.line[1].value
         )
     type = GotoType(context.line[1].value)
-    position += 1
+    context.position += 1
 
-    identifier, position = parse_identifier(context, position)
+    identifier = parse_identifier(context)
 
-    if len(context.line) != position:
+    if len(context.line) != context.position:
         raise argument_exception.InvalidNumberOfArgumentsException(
             context.exception_context, 2, len(context.line) - 1
         )
@@ -131,10 +132,9 @@ def parse_goto(context: StatementParseContext) -> GotoStatement:
 
 
 def parse_input(context: StatementParseContext) -> InputStatement:
-    position = 1
-    identifier, position = parse_identifier(context, position)
+    identifier = parse_identifier(context)
 
-    if len(context.line) != position:
+    if len(context.line) != context.position:
         raise argument_exception.InvalidNumberOfArgumentsException(
             context.exception_context, 1, len(context.line) - 1
         )
@@ -143,12 +143,10 @@ def parse_input(context: StatementParseContext) -> InputStatement:
 
 
 def parse_set(context: StatementParseContext) -> SetStatement:
-    position = 1
+    identifier = parse_identifier(context)
+    value = parse_value(context)
 
-    identifier, position = parse_identifier(context, position)
-    value, position = parse_value(context, position)
-
-    if len(context.line) != position:
+    if len(context.line) != context.position:
         raise argument_exception.InvalidNumberOfArgumentsException(
             context.exception_context, 2, len(context.line) - 1
         )
@@ -189,7 +187,9 @@ keyword_table: dict[
 def parse_scene_statement(
     context: StatementParseContext,
 ) -> SceneAction | NodeDeclaration:
+    # Consume the keyword
     enum_value = context.line[0].value
+    context.position += 1
     return_value = keyword_table[enum_value](context)
     if isinstance(return_value, NodeDeclaration):
         return return_value
