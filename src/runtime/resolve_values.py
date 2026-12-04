@@ -10,12 +10,15 @@ from model.ast_nodes.values import (
     Expression,
     ExpressionValue,
     Function,
+    UnaryExpression,
+    Value,
 )
 from model.context import StatementExecutionContext
 from model.syntax import (
-    ArithmeticOperators,
+    BinaryOperators,
     ComparisonOperators,
     MultiplicationOperators,
+    UnaryOperators,
 )
 
 
@@ -30,17 +33,6 @@ def handle_add(
 
     raise type_exception.UnsupportedOperationException(
         exception_context, "+", type(left).__name__, type(right).__name__
-    )
-
-
-def handle_sub(
-    left: ASTNode, right: ASTNode, exception_context: ExceptionContext
-) -> Integer | String:
-    if isinstance(left, Integer) and isinstance(right, Integer):
-        return Integer(int(left.value) - int(right.value))
-
-    raise type_exception.UnsupportedOperationException(
-        exception_context, "-", type(left).__name__, type(right).__name__
     )
 
 
@@ -117,12 +109,19 @@ def handle_less(
     )
 
 
+def handle_negation(target: ASTNode, exception_context: ExceptionContext) -> Integer:
+    if not isinstance(target, Integer):
+        raise type_exception.UnsupportedOperationException(
+            exception_context, "-", type(target).__name__
+        )
+    return Integer(-target.value)
+
+
 operator_table: dict[
-    ArithmeticOperators | MultiplicationOperators | ComparisonOperators,
+    BinaryOperators | MultiplicationOperators | ComparisonOperators,
     Callable[[ASTNode, ASTNode, ExceptionContext], Integer | String | bool],
 ] = {
-    ArithmeticOperators.ADD: handle_add,
-    ArithmeticOperators.SUB: handle_sub,
+    BinaryOperators.ADD: handle_add,
     MultiplicationOperators.MULT: handle_mult,
     MultiplicationOperators.DIV: handle_div,
     MultiplicationOperators.MOD: handle_mod,
@@ -131,11 +130,30 @@ operator_table: dict[
     ComparisonOperators.LESS: handle_less,
 }
 
+unary_operator_table: dict[
+    UnaryOperators,
+    Callable[[ASTNode, ExceptionContext], Integer],
+] = {
+    UnaryOperators.NEGATION: handle_negation,
+}
 
-def resolve_operation(
+
+def resolve_unary_operation(
+    value: ASTNode,
+    operator: UnaryOperators,
+    symbol_table: dict,
+    context: StatementExecutionContext,
+) -> Integer | String | bool:
+    if isinstance(value, ExpressionValue | Value | UnaryExpression):
+        value = resolve_value(value.value, symbol_table, context)
+
+    return unary_operator_table[operator](value, context.exception_context)
+
+
+def resolve_binary_operation(
     left: ASTNode,
     right: ASTNode,
-    operator: MultiplicationOperators | ArithmeticOperators,
+    operator: MultiplicationOperators | BinaryOperators,
     symbol_table: dict,
     context: StatementExecutionContext,
 ) -> Integer | String | bool:
@@ -160,10 +178,20 @@ def resolve_value(
         return symbol_table[root.value]
     elif isinstance(root, (Expression, ExpressionValue)):
         return resolve_value(root.value, symbol_table, context)
+    elif isinstance(root, UnaryExpression):
+        return cast(
+            Integer | String,
+            resolve_unary_operation(
+                root.value,
+                root.operator,
+                symbol_table,
+                context,
+            ),
+        )
     elif isinstance(root, BinaryExpression):
         return cast(
             Integer | String,
-            resolve_operation(
+            resolve_binary_operation(
                 root.left,
                 root.right,
                 root.operator,

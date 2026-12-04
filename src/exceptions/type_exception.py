@@ -29,8 +29,11 @@ class UnsupportedOperationException(TypeException):
         exception_context: ExceptionContext,
         operation: str,
         lhs_type: str,
-        rhs_type: str,
+        rhs_type: str | None = None,
     ) -> None:
-        self.message = f"Cannot apply '{operation}' to {lhs_type} and {rhs_type}."
+        if rhs_type is None:
+            self.message = f"Cannot apply '{operation}' to {lhs_type}."
+        else:
+            self.message = f"Cannot apply '{operation}' to {lhs_type} and {rhs_type}."
         self.message += report_error_info(exception_context)
         super().__init__(self.message)

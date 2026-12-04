@@ -31,9 +31,10 @@ list_length             = "LENGTH", ( identifier | list_literal ) ;
 function                = "LIST.", list_get | "LIST.", list_length | cast_statement ;
 expression              = "(", [ additive_expression ], ")" ;
 additive_expression     = mult_expression, { arithmetic_operator, mult_expression } ;
-mult_expression         = expression_value, { multiplication_operator, expression_value } ;
+mult_expression         = unary_expression, { multiplication_operator, unary_expression } ;
+unary_expression        = "-", unary_expression | value ;
 expression_value        = string | integer | identifier | expression | function ;
-value                   = string | integer | identifier | list_literal | expression ;
+value                   = string | integer | identifier | list_literal | expression | unary_expression ;
 comparison              = value, comparison_operator, value, { comparison_operator, value } ;
 
 name_list               = "[", [ name, { ",", name } ], "]" ;

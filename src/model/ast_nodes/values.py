@@ -7,9 +7,10 @@ from model.ast_nodes import ASTNode
 from model.ast_nodes.primatives import Null
 from model.ast_nodes.scene import CastStatement
 from model.syntax import (
-    ArithmeticOperators,
+    BinaryOperators,
     ComparisonOperators,
     MultiplicationOperators,
+    UnaryOperators,
 )
 
 if TYPE_CHECKING:
@@ -25,14 +26,20 @@ class Function(ASTNode):
 
 @dataclass
 class Expression(ASTNode):
-    value: ExpressionValue | BinaryExpression | Null
+    value: ExpressionValue | UnaryExpression | BinaryExpression | Null
 
 
 @dataclass
 class BinaryExpression(ASTNode):
-    left: ExpressionValue | BinaryExpression
-    operator: ArithmeticOperators | MultiplicationOperators
-    right: ExpressionValue | BinaryExpression
+    left: UnaryExpression | BinaryExpression | ExpressionValue
+    operator: BinaryOperators | MultiplicationOperators
+    right: UnaryExpression | BinaryExpression | ExpressionValue
+
+
+@dataclass
+class UnaryExpression(ASTNode):
+    value: UnaryExpression | Value | ExpressionValue | BinaryExpression
+    operator: UnaryOperators
 
 
 @dataclass
@@ -42,7 +49,7 @@ class ExpressionValue(ASTNode):
 
 @dataclass
 class Value(ASTNode):
-    value: String | Integer | Identifier | ListLiteral | Expression
+    value: String | Integer | Identifier | ListLiteral | Expression | UnaryExpression
 
 
 @dataclass

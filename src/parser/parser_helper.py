@@ -1,7 +1,7 @@
 from exceptions import type_exception
 from model.ast_nodes.collections import ListLiteral
 from model.ast_nodes.primatives import Identifier, Integer, String
-from model.ast_nodes.values import Expression, Value
+from model.ast_nodes.values import Expression, UnaryExpression, Value
 from model.context import StatementParseContext
 from model.value_types import Types
 from parser.collections import parse_list_literal
@@ -25,6 +25,10 @@ def parse_value(
         context.position += 1
         source = parse_list_literal(context)
         context.position += 1
+    elif context.line[context.position].type == Types.UNARY_OPERATOR:
+        value = context.line[context.position].value
+        context.position += 1
+        source = UnaryExpression(parse_value(context), value)
     else:
         raise type_exception.UnexpectedTypeException(
             context.exception_context,
@@ -36,7 +40,6 @@ def parse_value(
                 ListLiteral.__name__,
             ],
         )
-
     return Value(source)
 
 

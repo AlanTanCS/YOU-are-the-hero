@@ -7,9 +7,10 @@ from model.ast_nodes.values import (
     Expression,
     ExpressionValue,
     Function,
+    UnaryExpression,
 )
 from model.context import StatementParseContext
-from model.syntax import ArithmeticOperators, MultiplicationOperators
+from model.syntax import BinaryOperators, MultiplicationOperators, UnaryOperators
 from model.value_types import Types
 from parser.primatives import parse_primative
 
@@ -22,26 +23,26 @@ def parse_expression(context: StatementParseContext) -> Expression:
 
 def parse_additive_expr(
     context: StatementParseContext,
-) -> BinaryExpression | ExpressionValue:
+) -> UnaryExpression | BinaryExpression | ExpressionValue:
     left = parse_mult_expr(context)
 
     while (
         context.position < len(context.line)
-        and context.line[context.position].type in Types.ARITHMETIC_OPERATOR
+        and context.line[context.position].type in Types.BINARY_OPERATOR
     ):
         operator = context.line[context.position]
         context.position += 1
 
         right = parse_mult_expr(context)
-        left = BinaryExpression(left, ArithmeticOperators(operator.value), right)
+        left = BinaryExpression(left, BinaryOperators(operator.value), right)
 
     return left
 
 
 def parse_mult_expr(
     context: StatementParseContext,
-) -> BinaryExpression | ExpressionValue:
-    left = parse_expr_value(context)
+) -> UnaryExpression | BinaryExpression | ExpressionValue:
+    left = parse_unary_expr(context)
 
     while (
         context.position < len(context.line)
@@ -50,15 +51,28 @@ def parse_mult_expr(
         operator = context.line[context.position]
         context.position += 1
 
-        right = parse_expr_value(context)
+        right = parse_unary_expr(context)
         left = BinaryExpression(left, MultiplicationOperators(operator.value), right)
 
     return left
 
 
+def parse_unary_expr(
+    context: StatementParseContext,
+) -> UnaryExpression | ExpressionValue | BinaryExpression:
+    token = context.line[context.position]
+
+    if token.type == Types.UNARY_OPERATOR:
+        context.position += 1
+        target = parse_unary_expr(context)
+        return UnaryExpression(target, UnaryOperators.NEGATION)
+
+    return parse_expr_value(context)
+
+
 def parse_expr_value(
     context: StatementParseContext,
-) -> BinaryExpression | ExpressionValue:
+) -> UnaryExpression | BinaryExpression | ExpressionValue:
     current_token = context.line[context.position]
 
     if current_token.type in (Types.STRING, Types.INTEGER, Types.VARIABLE):

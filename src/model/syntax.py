@@ -41,15 +41,18 @@ class ComparisonOperators(StrEnum):
     LESS = "<"
 
 
-class ArithmeticOperators(StrEnum):
+class BinaryOperators(StrEnum):
     ADD = "+"
-    SUB = "-"
 
 
 class MultiplicationOperators(StrEnum):
     MULT = "*"
     DIV = "/"
     MOD = "%"
+
+
+class UnaryOperators(StrEnum):
+    NEGATION = "-"
 
 
 class TypeCasts(StrEnum):

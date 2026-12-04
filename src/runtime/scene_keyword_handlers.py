@@ -1,5 +1,4 @@
 from collections.abc import Callable
-from typing import cast
 
 from model.ast_nodes import ASTNode
 from model.ast_nodes.collections import ListLiteral
@@ -15,7 +14,7 @@ from model.ast_nodes.scene import (
 )
 from model.context import StatementExecutionContext
 from model.syntax import TypeCasts
-from runtime.resolve_values import resolve_operation, resolve_value
+from runtime.resolve_values import resolve_binary_operation, resolve_value
 
 
 def print_list(list: ListLiteral, position: int = 1) -> int:
@@ -55,7 +54,7 @@ def handle_conditional(
     operators = context.statement.comparison.operators
     for operand in range(1, len(operands)):
         lhs = operands[operand - 1]
-        if not resolve_operation(
+        if not resolve_binary_operation(
             lhs,
             operands[operand],
             operators[operand - 1],

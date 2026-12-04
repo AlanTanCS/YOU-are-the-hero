@@ -9,11 +9,12 @@ from exceptions import (
 from model.story_token import Token
 from model.syntax import (
     KEYWORD_ENUMS,
-    ArithmeticOperators,
+    BinaryOperators,
     ComparisonOperators,
     MultiplicationOperators,
     Namespace,
     TypeCasts,
+    UnaryOperators,
 )
 from model.value_types import Types
 
@@ -79,8 +80,10 @@ def determine_type(exception_context: ExceptionContext, line: str) -> Types:
         return Types.LIST_START
     if line[0] == "]":
         return Types.LIST_END
-    if line in ArithmeticOperators:
-        return Types.ARITHMETIC_OPERATOR
+    if line in UnaryOperators:
+        return Types.UNARY_OPERATOR
+    if line in BinaryOperators:
+        return Types.BINARY_OPERATOR
     if line in MultiplicationOperators:
         return Types.MULTIPLICATION_OPERATOR
     if line in ComparisonOperators:
@@ -143,8 +146,10 @@ def tokenise(
         type = determine_type(exception_context, element)
         if type == Types.STRING:
             out.append(Token(type, element[1:-1]))
-        elif type == Types.ARITHMETIC_OPERATOR:
-            out.append(Token(type, ArithmeticOperators(element)))
+        elif type == Types.UNARY_OPERATOR:
+            out.append(Token(type, UnaryOperators(element)))
+        elif type == Types.BINARY_OPERATOR:
+            out.append(Token(type, BinaryOperators(element)))
         elif type == Types.MULTIPLICATION_OPERATOR:
             out.append(Token(type, MultiplicationOperators(element)))
         elif type == Types.COMPARISON_OPERATOR:
