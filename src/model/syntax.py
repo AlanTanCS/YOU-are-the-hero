@@ -11,6 +11,7 @@ class SceneKeywords(StrEnum):
     NODE = "NODE"
     SCENE = "SCENE"
     COMBAT = "COMBAT"
+    CAST = "CAST"
 
 
 class EntryKeywords(StrEnum):
@@ -49,6 +50,11 @@ class MultiplicationOperators(StrEnum):
     MULT = "*"
     DIV = "/"
     MOD = "%"
+
+
+class TypeCasts(StrEnum):
+    INTEGER = "INTEGER"
+    STRING = "STRING"
 
 
 KEYWORD_ENUMS = (

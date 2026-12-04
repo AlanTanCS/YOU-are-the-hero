@@ -5,6 +5,7 @@ from model.ast_nodes import ASTNode
 from model.ast_nodes.collections import ListLiteral
 from model.ast_nodes.primatives import Integer, String
 from model.ast_nodes.scene import (
+    CastStatement,
     ConditionalStatement,
     GotoStatement,
     GotoType,
@@ -14,6 +15,7 @@ from model.ast_nodes.scene import (
 )
 from model.ast_nodes.values import Function
 from model.context import StatementExecutionContext
+from model.syntax import TypeCasts
 from runtime.resolve_values import resolve_operation, resolve_value
 
 
@@ -107,6 +109,30 @@ def handle_set(context: StatementExecutionContext) -> None:
     )
 
 
+def handle_cast(context: StatementExecutionContext) -> ASTNode:
+    assert context.story.scene_info, "Internal Error: No scene info"
+    variables = context.story.scene_info.variable_table | context.story.global_variables
+    resolved_value = resolve_value(
+        context.statement.target.value,
+        variables,
+        context.exception_context,
+    )
+
+    if isinstance(resolved_value, Function):
+        context.statement = resolved_value.function
+        value = context.dispatch(context)
+        value = cast(ASTNode, value)
+        resolved_value = resolve_value(value, variables, context.exception_context)
+
+    assert isinstance(resolved_value, Integer | String)
+    if context.statement.type == TypeCasts.STRING:
+        return String(str(resolved_value.value))
+    elif context.statement.type == TypeCasts.INTEGER:
+        return Integer(int(resolved_value.value))
+    else:
+        raise ValueError(f"Unsupported cast type: {context.statement.type}")
+
+
 keyword_table: dict[
     type[(ASTNode)], Callable[[StatementExecutionContext], None | ASTNode | int | str]
 ] = {
@@ -115,13 +141,14 @@ keyword_table: dict[
     GotoStatement: handle_goto,
     InputStatement: handle_input,
     SetStatement: handle_set,
+    CastStatement: handle_cast,
 }
 
 
 def handle_scene_keyword(
     context: StatementExecutionContext,
 ) -> None | ASTNode | int | str:
-
+    # TODO Add Cast statement
     # Remove the outer SceneAction
     context.statement = context.statement.action
     return keyword_table[type(context.statement)](context)

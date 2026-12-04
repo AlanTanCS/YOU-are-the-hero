@@ -5,6 +5,7 @@ from enum import StrEnum
 from typing import TYPE_CHECKING
 
 from model.ast_nodes import ASTNode
+from model.syntax import TypeCasts
 
 if TYPE_CHECKING:
     from model.ast_nodes.entry import EntryAction
@@ -26,6 +27,7 @@ class SceneAction(ASTNode):
         | SetStatement
         | ConditionalStatement
         | GotoStatement
+        | CastStatement
         | EntryAction
         | ListStatement
     )
@@ -68,3 +70,9 @@ class GotoType(StrEnum):
 class GotoStatement(ASTNode):
     type: GotoType
     target: Identifier
+
+
+@dataclass
+class CastStatement(ASTNode):
+    target: Value
+    type: TypeCasts

@@ -7,6 +7,7 @@ from model.ast_nodes.entry import EntryAction
 from model.ast_nodes.listnodes import ListStatement
 from model.ast_nodes.primatives import Identifier, Integer, Name, String
 from model.ast_nodes.scene import (
+    CastStatement,
     ConditionalStatement,
     GotoStatement,
     GotoType,
@@ -18,7 +19,7 @@ from model.ast_nodes.scene import (
 )
 from model.ast_nodes.values import Comparison, Expression
 from model.context import StatementParseContext
-from model.syntax import ComparisonOperators, SceneKeywords
+from model.syntax import ComparisonOperators, SceneKeywords, TypeCasts
 from model.value_types import Types
 from parser.expressions import parse_expression
 from parser.parser_helper import parse_identifier, parse_value
@@ -148,6 +149,20 @@ def parse_set(context: StatementParseContext) -> SetStatement:
     return SetStatement(identifier, value)
 
 
+def parse_cast(context: StatementParseContext) -> CastStatement:
+    target = parse_value(context)
+
+    if context.line[context.position].type not in Types.TYPE:
+        raise type_exception.UnexpectedTypeException(
+            context.exception_context,
+            ["Type"],
+        )
+    type = TypeCasts(context.line[context.position].value)
+    context.position += 1
+
+    return CastStatement(target, type)
+
+
 def parse_then(context: StatementParseContext) -> NoReturn:
     raise syntax_exception.InvalidKeywordException(
         context.exception_context, SceneKeywords.THEN
@@ -165,7 +180,8 @@ keyword_table: dict[
         | GotoStatement
         | EntryAction
         | ListStatement
-        | NodeDeclaration,
+        | NodeDeclaration
+        | CastStatement,
     ],
 ] = {
     SceneKeywords.NODE: parse_node,
@@ -175,6 +191,7 @@ keyword_table: dict[
     SceneKeywords.INPUT: parse_input,
     SceneKeywords.SET: parse_set,
     SceneKeywords.THEN: parse_then,
+    SceneKeywords.CAST: parse_cast,
 }
 
 

@@ -15,3 +15,4 @@ class Types(StrEnum):
     EXPRESSION_END = "<expr_end>"
     LIST_START = "<list_start>"
     LIST_END = "<list_end>"
+    TYPE = "<type>"

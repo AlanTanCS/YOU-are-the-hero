@@ -13,6 +13,7 @@ from model.syntax import (
     ComparisonOperators,
     MultiplicationOperators,
     Namespace,
+    TypeCasts,
 )
 from model.value_types import Types
 
@@ -92,6 +93,8 @@ def determine_type(exception_context: ExceptionContext, line: str) -> Types:
         int(line)
         return Types.INTEGER
     except ValueError:
+        if line in TypeCasts:
+            return Types.TYPE
         if line.isalnum():
             return Types.VARIABLE
         if " " in line:

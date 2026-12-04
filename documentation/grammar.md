@@ -10,15 +10,15 @@ combat_list             = "COMBAT_LIST", name_list ;
 global_declaration      = "GLOBAL", identifier, value ;
 
 scene_statement         = node_declaration | scene_action | comment ;
-scene_action            = print_statement | input_statement
-                        | set_statement | conditional_statement | goto_statement
-                        | "ENTRY.", entry_action | "LIST.", list_statement ;
+scene_action            = print_statement | input_statement | set_statement | conditional_statement | goto_statement
+                        | cast_statement | "ENTRY.", entry_action | "LIST.", list_statement ;
 node_declaration        = "NODE", name ;
 print_statement         = "PRINT", value ;
 input_statement         = "INPUT", identifier ;
 set_statement           = "SET", identifier, value ;
 conditional_statement   = "IF", comparison, "THEN", scene_action ;
 goto_statement          = "GOTO", ("NODE" | "SCENE" | "COMBAT"), name ;
+cast_statement          = "CAST", value, type ;
 
 list_statement          = list_get | list_set | list_insert | list_remove | list_length ;
 list_index              = integer | identifier | expression ;
@@ -28,7 +28,7 @@ list_insert             = "INSERT", ( identifier | list_literal ), list_index, v
 list_remove             = "REMOVE", ( identifier | list_literal ), list_index ;
 list_length             = "LENGTH", ( identifier | list_literal ) ;
 
-function                = "LIST.", list_get | "LIST.", list_length ;
+function                = "LIST.", list_get | "LIST.", list_length | cast_statement ;
 expression              = "(", [ additive_expression ], ")" ;
 additive_expression     = mult_expression, { arithmetic_operator, mult_expression } ;
 mult_expression         = expression_value, { multiplication_operator, expression_value } ;
@@ -43,6 +43,7 @@ name                    = identifier ;
 identifier              = ( letter | under_score ), { letter | digit | under_score } ;
 integer                 = [ "-" ], digit, { digit } ;
 string                  = '"', { any_character_except_quote_or_newline }, '"' ;
+type                    = "INTEGER" | "STRING" ;
 
 arithmetic_operator     = "+" | "-" ;
 comparison_operator     = "==" | ">" | "<" ;

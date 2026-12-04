@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from model.ast_nodes import ASTNode
 from model.ast_nodes.primatives import Null
+from model.ast_nodes.scene import CastStatement
 from model.syntax import (
     ArithmeticOperators,
     ComparisonOperators,
@@ -19,7 +20,7 @@ if TYPE_CHECKING:
 
 @dataclass
 class Function(ASTNode):
-    function: ListGet | ListLength
+    function: ListGet | ListLength | CastStatement
 
 
 @dataclass
