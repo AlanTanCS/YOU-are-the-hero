@@ -13,7 +13,6 @@ from model.ast_nodes.scene import (
     PrintStatement,
     SetStatement,
 )
-from model.ast_nodes.values import Function
 from model.context import StatementExecutionContext
 from model.syntax import TypeCasts
 from runtime.resolve_values import resolve_operation, resolve_value
@@ -36,13 +35,8 @@ def handle_print(context: StatementExecutionContext) -> None:
     resolved_value = resolve_value(
         context.statement.value.value,
         variables,
-        context.exception_context,
+        context,
     )
-    if isinstance(resolved_value, Function):
-        context.statement = resolved_value.function
-        value = context.dispatch(context)
-        value = cast(ASTNode, value)
-        resolved_value = resolve_value(value, variables, context.exception_context)
 
     assert isinstance(resolved_value, ListLiteral | Integer | String)
     if isinstance(resolved_value, ListLiteral):
@@ -66,7 +60,7 @@ def handle_conditional(
             operands[operand],
             operators[operand - 1],
             variables,
-            context.exception_context,
+            context,
         ):
             # Condition failed
             return
@@ -105,7 +99,7 @@ def handle_set(context: StatementExecutionContext) -> None:
     target = context.statement.target.value
     source = context.statement.source.value
     context.story.scene_info.variable_table[target] = resolve_value(
-        source, variables, context.exception_context
+        source, variables, context
     )
 
 
@@ -115,14 +109,8 @@ def handle_cast(context: StatementExecutionContext) -> ASTNode:
     resolved_value = resolve_value(
         context.statement.target.value,
         variables,
-        context.exception_context,
+        context,
     )
-
-    if isinstance(resolved_value, Function):
-        context.statement = resolved_value.function
-        value = context.dispatch(context)
-        value = cast(ASTNode, value)
-        resolved_value = resolve_value(value, variables, context.exception_context)
 
     assert isinstance(resolved_value, Integer | String)
     if context.statement.type == TypeCasts.STRING:

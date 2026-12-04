@@ -21,11 +21,13 @@ def handle_get(context: StatementExecutionContext) -> ASTNode:
     target = context.statement.target
 
     index = resolve_value(
-        context.statement.index.index, variables, context.exception_context
+        context.statement.index.index,
+        variables,
+        context,
     )
 
     if isinstance(target, Identifier):
-        target = resolve_value(target, variables, context.exception_context)
+        target = resolve_value(target, variables, context)
 
     assert isinstance(target, ListLiteral), (
         "Internal Error: We should not have a non list literal"
@@ -42,11 +44,13 @@ def handle_set(context: StatementExecutionContext) -> None:
     target = context.statement.target
     source = context.statement.source.value
     index = resolve_value(
-        context.statement.index.index, variables, context.exception_context
+        context.statement.index.index,
+        variables,
+        context,
     )
 
     if isinstance(target, Identifier):
-        target = resolve_value(target, variables, context.exception_context)
+        target = resolve_value(target, variables, context)
 
     assert isinstance(target, ListLiteral), (
         "Internal Error: We should not have a non list literal"
@@ -63,11 +67,13 @@ def handle_insert(context: StatementExecutionContext) -> None:
     target = context.statement.target
     source = context.statement.source.value
     index = resolve_value(
-        context.statement.index.index, variables, context.exception_context
+        context.statement.index.index,
+        variables,
+        context,
     )
 
     if isinstance(target, Identifier):
-        target = resolve_value(target, variables, context.exception_context)
+        target = resolve_value(target, variables, context)
 
     assert isinstance(target, ListLiteral), (
         "Internal Error: We should not have a non list literal"
@@ -83,11 +89,13 @@ def handle_remove(context: StatementExecutionContext) -> None:
     variables = context.story.scene_info.variable_table | context.story.global_variables
     target = context.statement.target
     index = resolve_value(
-        context.statement.index.index, variables, context.exception_context
+        context.statement.index.index,
+        variables,
+        context,
     )
 
     if isinstance(target, Identifier):
-        target = resolve_value(target, variables, context.exception_context)
+        target = resolve_value(target, variables, context)
 
     assert isinstance(target, ListLiteral), (
         "Internal Error: We should not have a non list literal"
@@ -104,7 +112,7 @@ def handle_length(context: StatementExecutionContext) -> ASTNode:
     target = context.statement.target
 
     if isinstance(target, Identifier):
-        target = resolve_value(target, variables, context.exception_context)
+        target = resolve_value(target, variables, context)
 
     assert isinstance(target, ListLiteral), (
         "Internal Error: We should not have a non list literal"

@@ -1,7 +1,7 @@
 from typing import cast
 
 from exceptions import syntax_exception
-from model.ast_nodes.listnodes import ListGet, ListLength, ListStatement
+from model.ast_nodes.listnodes import ListGet, ListLength
 from model.ast_nodes.values import (
     BinaryExpression,
     Expression,

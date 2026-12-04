@@ -10,7 +10,7 @@ def handle_global(context: StatementExecutionContext):
     global_vars = context.story.global_variables
     target = context.statement.target.value
     source = context.statement.source.value
-    global_vars[target] = resolve_value(source, global_vars, context.exception_context)
+    global_vars[target] = resolve_value(source, global_vars, context)
 
 
 def handle_scene_list(context: StatementExecutionContext):

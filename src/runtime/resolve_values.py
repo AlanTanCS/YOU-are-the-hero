@@ -11,6 +11,7 @@ from model.ast_nodes.values import (
     ExpressionValue,
     Function,
 )
+from model.context import StatementExecutionContext
 from model.syntax import (
     ArithmeticOperators,
     ComparisonOperators,
@@ -136,37 +137,48 @@ def resolve_operation(
     right: ASTNode,
     operator: MultiplicationOperators | ArithmeticOperators,
     symbol_table: dict,
-    exception_context: ExceptionContext,
+    context: StatementExecutionContext,
 ) -> Integer | String | bool:
     if left not in (String, Integer):
-        left = resolve_value(left, symbol_table, exception_context)
+        left = resolve_value(left, symbol_table, context)
     if right not in (String, Integer):
-        right = resolve_value(right, symbol_table, exception_context)
+        right = resolve_value(right, symbol_table, context)
 
-    return operator_table[operator](left, right, exception_context)
+    return operator_table[operator](left, right, context.exception_context)
 
 
 def resolve_value(
-    root: ASTNode, symbol_table: dict, exception_context: ExceptionContext
-) -> Integer | String | ListLiteral | Function:
+    root: ASTNode,
+    symbol_table: dict,
+    context: StatementExecutionContext,
+) -> Integer | String | ListLiteral:
     if isinstance(root, Identifier):
         if root.value not in symbol_table:
             raise variable_exception.VariableNotSetException(
-                exception_context, root.value
+                context.exception_context, root.value
             )
         return symbol_table[root.value]
     elif isinstance(root, (Expression, ExpressionValue)):
-        return resolve_value(root.value, symbol_table, exception_context)
+        return resolve_value(root.value, symbol_table, context)
     elif isinstance(root, BinaryExpression):
         return cast(
             Integer | String,
             resolve_operation(
-                root.left, root.right, root.operator, symbol_table, exception_context
+                root.left,
+                root.right,
+                root.operator,
+                symbol_table,
+                context,
             ),
         )
     else:
+        if isinstance(root, Function):
+            context.statement = root.function
+            value = context.dispatch(context)
+            value = cast(ASTNode, value)
+            root = resolve_value(value, symbol_table, context)
         # Node is primative or list
-        assert isinstance(root, Integer | String | ListLiteral | bool | Function), (
+        assert isinstance(root, Integer | String | ListLiteral | bool), (
             f"Internal error: Cannot resolve value {type(root)}"
         )
 
