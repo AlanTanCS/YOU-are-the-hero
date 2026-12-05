@@ -10,7 +10,7 @@ from model.ast_nodes.values import (
     UnaryExpression,
 )
 from model.context import StatementParseContext
-from model.syntax import BinaryOperators, MultiplicationOperators, UnaryOperators
+from model.syntax import AdditiveOperators, MultiplicationOperators, UnaryOperators
 from model.value_types import Types
 from parser.primatives import parse_primative
 
@@ -28,13 +28,13 @@ def parse_additive_expr(
 
     while (
         context.position < len(context.line)
-        and context.line[context.position].type in Types.BINARY_OPERATOR
+        and context.line[context.position].type in Types.ADDITIVE_OPERATOR
     ):
         operator = context.line[context.position]
         context.position += 1
 
         right = parse_mult_expr(context)
-        left = BinaryExpression(left, BinaryOperators(operator.value), right)
+        left = BinaryExpression(left, AdditiveOperators(operator.value), right)
 
     return left
 

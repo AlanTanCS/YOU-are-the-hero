@@ -36,6 +36,7 @@ def parse_entry(entry_lines: dict[int, list[Token]], entry_path: str) -> StoryNo
     for line_number, line in entry_lines.items():
         exception_context.line_number = line_number
         if line[0].type != Types.KEYWORD:
+            print(line[0])
             raise syntax_exception.UnknownKeywordException(
                 exception_context, line[0].value
             )

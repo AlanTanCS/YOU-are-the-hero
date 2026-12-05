@@ -15,7 +15,7 @@ from model.ast_nodes.values import (
 )
 from model.context import StatementExecutionContext
 from model.syntax import (
-    BinaryOperators,
+    AdditiveOperators,
     ComparisonOperators,
     MultiplicationOperators,
     UnaryOperators,
@@ -118,10 +118,10 @@ def handle_negation(target: ASTNode, exception_context: ExceptionContext) -> Int
 
 
 operator_table: dict[
-    BinaryOperators | MultiplicationOperators | ComparisonOperators,
+    AdditiveOperators | MultiplicationOperators | ComparisonOperators,
     Callable[[ASTNode, ASTNode, ExceptionContext], Integer | String | bool],
 ] = {
-    BinaryOperators.ADD: handle_add,
+    AdditiveOperators.ADD: handle_add,
     MultiplicationOperators.MULT: handle_mult,
     MultiplicationOperators.DIV: handle_div,
     MultiplicationOperators.MOD: handle_mod,
@@ -153,7 +153,7 @@ def resolve_unary_operation(
 def resolve_binary_operation(
     left: ASTNode,
     right: ASTNode,
-    operator: MultiplicationOperators | BinaryOperators,
+    operator: MultiplicationOperators | AdditiveOperators,
     symbol_table: dict,
     context: StatementExecutionContext,
 ) -> Integer | String | bool:

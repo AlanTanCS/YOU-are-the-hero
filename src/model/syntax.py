@@ -41,7 +41,7 @@ class ComparisonOperators(StrEnum):
     LESS = "<"
 
 
-class BinaryOperators(StrEnum):
+class AdditiveOperators(StrEnum):
     ADD = "+"
 
 

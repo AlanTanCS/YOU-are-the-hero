@@ -7,7 +7,7 @@ from model.ast_nodes import ASTNode
 from model.ast_nodes.primatives import Null
 from model.ast_nodes.scene import CastStatement
 from model.syntax import (
-    BinaryOperators,
+    AdditiveOperators,
     ComparisonOperators,
     MultiplicationOperators,
     UnaryOperators,
@@ -32,7 +32,7 @@ class Expression(ASTNode):
 @dataclass
 class BinaryExpression(ASTNode):
     left: UnaryExpression | BinaryExpression | ExpressionValue
-    operator: BinaryOperators | MultiplicationOperators
+    operator: AdditiveOperators | MultiplicationOperators
     right: UnaryExpression | BinaryExpression | ExpressionValue
 
 

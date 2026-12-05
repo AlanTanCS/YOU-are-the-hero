@@ -60,3 +60,14 @@ class InvalidListException(SyntaxException):
         self.message = "List found is ill-formed"
         self.message += report_error_info(exception_context)
         super().__init__(self.message)
+
+
+class UnexpectedToken(SyntaxException):
+    """Exception raised for encountering unexpected symbols."""
+
+    def __init__(
+        self, exception_context: ExceptionContext, unexpected_symbol: str
+    ) -> None:
+        self.message = f"Encountered an unexpected symbol: {unexpected_symbol}"
+        self.message += report_error_info(exception_context)
+        super().__init__(self.message)

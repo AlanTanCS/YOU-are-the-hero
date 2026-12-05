@@ -6,7 +6,7 @@ class Types(StrEnum):
     INTEGER = "<int>"
     VARIABLE = "<var>"
     KEYWORD = "<keyword>"
-    BINARY_OPERATOR = "<binary_operator>"
+    ADDITIVE_OPERATOR = "<additive_operator>"
     UNARY_OPERATOR = "<unary_operator>"
     MULTIPLICATION_OPERATOR = "<multiplication_operator>"
     COMPARISON_OPERATOR = "<comparison_operator>"
