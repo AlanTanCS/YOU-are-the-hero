@@ -26,15 +26,24 @@ def parse_additive_expr(
 ) -> UnaryExpression | BinaryExpression | ExpressionValue:
     left = parse_mult_expr(context)
 
-    while (
-        context.position < len(context.line)
-        and context.line[context.position].type in Types.ADDITIVE_OPERATOR
-    ):
+    while context.position < len(context.line):
         operator = context.line[context.position]
-        context.position += 1
 
-        right = parse_mult_expr(context)
-        left = BinaryExpression(left, AdditiveOperators(operator.value), right)
+        if operator.type in Types.ADDITIVE_OPERATOR:
+            context.position += 1
+            right = parse_mult_expr(context)
+            left = BinaryExpression(left, AdditiveOperators(operator.value), right)
+        elif (
+            operator.type == Types.UNARY_OPERATOR
+            and operator.value == UnaryOperators.NEGATION
+        ):
+            # Special handling to allow negation to be used as an operator
+            context.position += 1
+            right = parse_mult_expr(context)
+            negated_right = UnaryExpression(right, UnaryOperators.NEGATION)
+            left = BinaryExpression(left, AdditiveOperators.ADD, negated_right)
+        else:
+            break
 
     return left
 
