@@ -31,8 +31,13 @@ class ListKeywords(StrEnum):
 class Namespace(StrEnum):
     SCENE = "SCENE"
     ENTRY = "ENTRY"
-    GOTO = "GOTO"
     LIST = "LIST"
+
+
+class GotoType(StrEnum):
+    NODE = "NODE"
+    SCENE = "SCENE"
+    COMBAT = "COMBAT"
 
 
 class ComparisonOperators(StrEnum):
@@ -58,6 +63,11 @@ class UnaryOperators(StrEnum):
 class TypeCasts(StrEnum):
     INTEGER = "INTEGER"
     STRING = "STRING"
+
+
+class Booleans(StrEnum):
+    TRUE = "TRUE"
+    FALSE = "FALSE"
 
 
 KEYWORD_ENUMS = (

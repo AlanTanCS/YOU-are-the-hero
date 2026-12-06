@@ -34,7 +34,7 @@ additive_expression     = mult_expression, { arithmetic_operator, mult_expressio
 mult_expression         = unary_expression, { multiplication_operator, unary_expression } ;
 unary_expression        = "-", unary_expression | value ;
 expression_value        = string | integer | identifier | expression | function ;
-value                   = string | integer | identifier | list_literal | expression | unary_expression ;
+value                   = string | integer | identifier | list_literal | expression | unary_expression | boolean ;
 comparison              = value, comparison_operator, value, { comparison_operator, value } ;
 
 name_list               = "[", [ name, { ",", name } ], "]" ;
@@ -45,8 +45,9 @@ identifier              = ( letter | under_score ), { letter | digit | under_sco
 integer                 = [ "-" ], digit, { digit } ;
 string                  = '"', { any_character_except_quote_or_newline }, '"' ;
 type                    = "INTEGER" | "STRING" ;
+boolean                 = "TRUE" | "FALSE" ;
 
-arithmetic_operator     = "+" | "-" ;
+arithmetic_operator     = "+" ;
 comparison_operator     = "==" | ">" | "<" ;
 
 comment                 = "//", { any_character }, newline ;

@@ -94,6 +94,7 @@ def parse_expr_value(
             context.position >= len(context.line)
             or context.line[context.position].type != Types.EXPRESSION_END
         ):
+            print(context.line)
             raise SyntaxError("Expected closing parenthesis")
 
         context.position += 1
