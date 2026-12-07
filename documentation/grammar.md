@@ -33,7 +33,7 @@ expression              = "(", [ additive_expression ], ")" ;
 additive_expression     = mult_expression, { arithmetic_operator, mult_expression } ;
 mult_expression         = unary_expression, { multiplication_operator, unary_expression } ;
 unary_expression        = "-", unary_expression | value ;
-expression_value        = string | integer | identifier | expression | function ;
+expression_value        = string | integer | identifier | expression | function | boolean ;
 value                   = string | integer | identifier | list_literal | expression | unary_expression | boolean ;
 comparison              = value, comparison_operator, value, { comparison_operator, value } ;
 

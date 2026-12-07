@@ -5,7 +5,7 @@ from typing import NoReturn, cast
 from exceptions import argument_exception, syntax_exception, type_exception
 from model.ast_nodes.entry import EntryAction
 from model.ast_nodes.listnodes import ListStatement
-from model.ast_nodes.primatives import Identifier, Integer, Name, String
+from model.ast_nodes.primatives import Boolean, Identifier, Integer, Name, String
 from model.ast_nodes.scene import (
     CastStatement,
     ConditionalStatement,
@@ -74,6 +74,7 @@ def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
                 Types.INTEGER,
                 Types.STRING,
                 Types.VARIABLE,
+                Types.BOOLEAN,
             ):
                 operands.append(parse_primative(context.line[context.position]))
             else:
@@ -87,6 +88,12 @@ def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
                     ],
                 )
         context.position += 1
+
+    if len(operands) != len(operators) + 1:
+        raise syntax_exception.InvalidConditionException(context.exception_context)
+
+    if len(operands) == 1 and not isinstance(operands[0], Boolean):
+        raise syntax_exception.InvalidConditionException(context.exception_context)
 
     if not then_found:
         raise syntax_exception.MissingKeywordException(

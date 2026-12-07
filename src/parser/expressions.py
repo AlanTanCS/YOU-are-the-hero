@@ -75,7 +75,12 @@ def parse_expr_value(
 ) -> UnaryExpression | BinaryExpression | ExpressionValue:
     current_token = context.line[context.position]
 
-    if current_token.type in (Types.STRING, Types.INTEGER, Types.VARIABLE):
+    if current_token.type in (
+        Types.STRING,
+        Types.INTEGER,
+        Types.VARIABLE,
+        Types.BOOLEAN,
+    ):
         context.position += 1
         return ExpressionValue(parse_primative(current_token))
     elif current_token.type == Types.KEYWORD:
@@ -94,7 +99,7 @@ def parse_expr_value(
             context.position >= len(context.line)
             or context.line[context.position].type != Types.EXPRESSION_END
         ):
-            print(context.line)
+            print(context.line[context.position].type)
             raise SyntaxError("Expected closing parenthesis")
 
         context.position += 1

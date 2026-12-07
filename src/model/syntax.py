@@ -65,7 +65,7 @@ class TypeCasts(StrEnum):
     STRING = "STRING"
 
 
-class Booleans(StrEnum):
+class BooleanLiteral(StrEnum):
     TRUE = "TRUE"
     FALSE = "FALSE"
 

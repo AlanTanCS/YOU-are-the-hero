@@ -71,3 +71,12 @@ class UnexpectedToken(SyntaxException):
         self.message = f"Encountered an unexpected symbol: {unexpected_symbol}"
         self.message += report_error_info(exception_context)
         super().__init__(self.message)
+
+
+class InvalidConditionException(SyntaxException):
+    """Exception raised for encountering an invalid condition."""
+
+    def __init__(self, exception_context: ExceptionContext) -> None:
+        self.message = "Condition used is malformed"
+        self.message += report_error_info(exception_context)
+        super().__init__(self.message)

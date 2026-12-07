@@ -4,6 +4,7 @@ from enum import StrEnum
 class Types(StrEnum):
     STRING = "<str>"
     INTEGER = "<int>"
+    BOOLEAN = "<boolean>"
     VARIABLE = "<var>"
     KEYWORD = "<keyword>"
     ADDITIVE_OPERATOR = "<additive_operator>"

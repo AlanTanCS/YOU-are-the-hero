@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 from model.ast_nodes import ASTNode
+from model.syntax import BooleanLiteral
 
 
 @dataclass
@@ -21,6 +22,11 @@ class Integer(ASTNode):
 @dataclass
 class String(ASTNode):
     value: str
+
+
+@dataclass
+class Boolean(ASTNode):
+    value: BooleanLiteral
 
 
 @dataclass

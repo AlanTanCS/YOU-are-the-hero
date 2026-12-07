@@ -4,7 +4,7 @@ from typing import cast
 from exceptions import ExceptionContext, type_exception, variable_exception
 from model.ast_nodes import ASTNode
 from model.ast_nodes.collections import ListLiteral
-from model.ast_nodes.primatives import Identifier, Integer, String
+from model.ast_nodes.primatives import Boolean, Identifier, Integer, String
 from model.ast_nodes.values import (
     BinaryExpression,
     Expression,
@@ -78,7 +78,9 @@ def handle_mod(
 def handle_equals(
     left: ASTNode, right: ASTNode, exception_context: ExceptionContext
 ) -> bool:
-    if isinstance(left, (String, Integer)) and isinstance(right, (String, Integer)):
+    if isinstance(left, (String, Integer, Boolean)) and isinstance(
+        right, (String, Integer, Boolean)
+    ):
         return str(left.value) == str(right.value)
     return False
 
@@ -169,7 +171,7 @@ def resolve_value(
     root: ASTNode,
     symbol_table: dict,
     context: StatementExecutionContext,
-) -> Integer | String | ListLiteral:
+) -> Integer | String | ListLiteral | Boolean:
     if isinstance(root, Identifier):
         if root.value not in symbol_table:
             raise variable_exception.VariableNotSetException(
@@ -206,7 +208,7 @@ def resolve_value(
             value = cast(ASTNode, value)
             root = resolve_value(value, symbol_table, context)
         # Node is primative or list
-        assert isinstance(root, Integer | String | ListLiteral | bool), (
+        assert isinstance(root, Integer | String | ListLiteral | Boolean), (
             f"Internal error: Cannot resolve value {type(root)}"
         )
 
