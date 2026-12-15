@@ -52,6 +52,12 @@ def scan_integer(
     return Token(Types.INTEGER, lexeme)
 
 
+def scan_boolean(
+    lexeme: str, namespace: Namespace, exception_context: ExceptionContext
+) -> Token:
+    return Token(Types.BOOLEAN, lexeme)
+
+
 def scan_keyword_identifier(
     lexeme: str, namespace: Namespace, exception_context: ExceptionContext
 ) -> Token:
@@ -124,6 +130,7 @@ def scan_comparison_op(
 lexeme_table: dict[str, Callable[[str, Namespace, ExceptionContext], Token]] = {
     "STRING": scan_string,
     "INTEGER": scan_integer,
+    "BOOLEAN": scan_boolean,
     "IDENTIFIER": scan_keyword_identifier,
     "LEXPR_PAREN": scan_lexpr_paren,
     "REXPR_PAREN": scan_rexpr_paren,
@@ -139,6 +146,7 @@ TOKEN_RE = re.compile(
     r"(?P<SPACE>\s+)"
     r'|(?P<STRING>"[^"\n]*")'
     r"|(?P<INTEGER>\d+)"
+    r"|(?P<BOOLEAN>TRUE|FALSE)"
     r"|(?P<IDENTIFIER>[A-Za-z_]\w*(?:\.\w+)*)"
     r"|(?P<LEXPR_PAREN>\()|(?P<REXPR_PAREN>\))"
     r"|(?P<LLIST_PAREN>\[)|(?P<RLIST_PAREN>\])"

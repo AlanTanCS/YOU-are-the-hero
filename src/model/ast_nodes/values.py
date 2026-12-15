@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from model.ast_nodes import ASTNode
-from model.ast_nodes.primatives import Null
+from model.ast_nodes.primatives import Boolean, Null
 from model.ast_nodes.scene import CastStatement
 from model.syntax import (
     AdditiveOperators,
@@ -44,12 +44,20 @@ class UnaryExpression(ASTNode):
 
 @dataclass
 class ExpressionValue(ASTNode):
-    value: String | Integer | Identifier | Expression | Function
+    value: String | Integer | Identifier | Expression | Function | Boolean
 
 
 @dataclass
 class Value(ASTNode):
-    value: String | Integer | Identifier | ListLiteral | Expression | UnaryExpression
+    value: (
+        String
+        | Integer
+        | Identifier
+        | ListLiteral
+        | Expression
+        | UnaryExpression
+        | Boolean
+    )
 
 
 @dataclass

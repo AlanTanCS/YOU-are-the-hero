@@ -1,30 +1,31 @@
-NODE setup
-INPUT choice
-IF choice == 1 THEN GOTO NODE setup
+IF (FALSE) THEN PRINT "Hello"
+// NODE setup
+// INPUT choice
+// IF choice == 1 THEN GOTO NODE setup
 
 
-SET test ("This is a " + "expression")
-ENTRY.GLOBAL heh 2
-NODE HI
-GOTO NODE end
-LIST.GET [2, 3, 4, 5] (1 + 2)
-SET test (123123123)
-INPUT test
-NODE end
-IF 1 == (1) > (2 + 3) THEN SET test 2
-PRINT 1
-SET testList [1, 20,3 ]
-LIST.SET testList 2 3
-PRINT testList
-LIST.INSERT testList 2 50
-PRINT testList
+// SET test ("This is a " + "expression")
+// ENTRY.GLOBAL heh 2
+// NODE HI
+// GOTO NODE end
+// LIST.GET [2, 3, 4, 5] (1 + 2)
+// SET test (123123123)
+// INPUT test
+// NODE end
+// IF 1 == (1) > (2 + 3) THEN SET test 2
+// PRINT 1
+// SET testList [1, 20,3 ]
+// LIST.SET testList 2 3
+// PRINT testList
+// LIST.INSERT testList 2 50
+// PRINT testList
 
 
-IF (LIST.GET testList 2) == "string" THEN PRINT "hi"
-PRINT (LIST.GET testList (1 + 0))
-PRINT ((LIST.LENGTH testList))
-PRINT ((LIST.LENGTH testList))
+// IF (LIST.GET testList 2) == "string" THEN PRINT "hi"
+// PRINT (LIST.GET testList (1 + 0))
+// PRINT ((LIST.LENGTH testList))
+// PRINT ((LIST.LENGTH testList))
 
 
 
-GOTO SCENE scene2
+// GOTO SCENE scene2

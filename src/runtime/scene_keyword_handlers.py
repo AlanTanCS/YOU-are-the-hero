@@ -13,7 +13,7 @@ from model.ast_nodes.scene import (
     SetStatement,
 )
 from model.context import StatementExecutionContext
-from model.syntax import TypeCasts
+from model.syntax import BooleanLiteral, TypeCasts
 from runtime.resolve_values import resolve_binary_operation, resolve_value
 
 
@@ -52,6 +52,10 @@ def handle_conditional(
     variables = context.story.scene_info.variable_table | context.story.global_variables
     operands = context.statement.comparison.operands
     operators = context.statement.comparison.operators
+
+    if len(operands) == 1 and operands[0].value == BooleanLiteral.FALSE:
+        return
+
     for operand in range(1, len(operands)):
         lhs = operands[operand - 1]
         if not resolve_binary_operation(
