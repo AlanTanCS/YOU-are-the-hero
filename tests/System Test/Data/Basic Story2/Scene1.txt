@@ -1,4 +1,4 @@
-IF (FALSE) THEN (PRINT "Hello")
+IF ("1 == 2") THEN (PRINT "Hello")
 // NODE setup
 // INPUT choice
 // IF choice == 1 THEN GOTO NODE setup

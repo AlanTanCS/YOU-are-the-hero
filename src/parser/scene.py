@@ -16,7 +16,7 @@ from model.ast_nodes.scene import (
     SceneAction,
     SetStatement,
 )
-from model.ast_nodes.values import Expression
+from model.ast_nodes.values import ComparisonExpression, Expression, ExpressionValue
 from model.context import StatementParseContext
 from model.syntax import SceneKeywords, TypeCasts
 from model.value_types import Types
@@ -54,10 +54,38 @@ def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
     condition = parse_value(context)
 
     if context.line[context.position].value != SceneKeywords.THEN:
-        raise syntax_exception.MissingKeywordException(
-            context.exception_context, SceneKeywords.THEN
+        arguments = 1
+        while (
+            context.position < len(context.line)
+            and context.line[context.position].value != SceneKeywords.THEN
+        ):
+            arguments += 1
+            context.position += 1
+        if context.line[context.position].value != SceneKeywords.THEN:
+            raise syntax_exception.MissingKeywordException(
+                context.exception_context, SceneKeywords.THEN
+            )
+        raise argument_exception.InvalidNumberOfArgumentsException(
+            context.exception_context, 1, arguments
         )
+
     context.position += 1
+
+    value = condition.value
+
+    if isinstance(value, Expression):
+        inner_value = value.value
+
+        if not isinstance(inner_value, (ComparisonExpression, ExpressionValue)):
+            raise syntax_exception.InvalidConditionException(context.exception_context)
+
+        if isinstance(inner_value, ExpressionValue) and not isinstance(
+            inner_value.value, Boolean
+        ):
+            raise syntax_exception.InvalidConditionException(context.exception_context)
+
+    elif not isinstance(value, Boolean):
+        raise syntax_exception.InvalidConditionException(context.exception_context)
 
     # TODO hacky way to check for brackets
 

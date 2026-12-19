@@ -130,6 +130,10 @@ def parse_expr_value(
             context.position >= len(context.line)
             or context.line[context.position].type != Types.EXPRESSION_END
         ):
+            if context.line[context.position].type == Types.COMPARISON_OPERATOR:
+                raise syntax_exception.ChainedConditionException(
+                    context.exception_context
+                )
             print(context.line[context.position].type)
             raise SyntaxError("Expected closing parenthesis")
 

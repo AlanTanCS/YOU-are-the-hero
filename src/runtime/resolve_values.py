@@ -155,7 +155,7 @@ def resolve_unary_operation(
 def resolve_binary_operation(
     left: ASTNode,
     right: ASTNode,
-    operator: MultiplicationOperators | AdditiveOperators,
+    operator: MultiplicationOperators | AdditiveOperators | ComparisonOperators,
     symbol_table: dict,
     context: StatementExecutionContext,
 ) -> Integer | String | bool:

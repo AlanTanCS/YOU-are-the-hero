@@ -74,9 +74,18 @@ class UnexpectedToken(SyntaxException):
 
 
 class InvalidConditionException(SyntaxException):
-    """Exception raised for encountering an invalid condition."""
+    """Exception raised for encountering a conditon that does not return a boolean value."""
 
     def __init__(self, exception_context: ExceptionContext) -> None:
-        self.message = "Condition used is malformed"
+        self.message = "Condition used does not return a boolean value"
+        self.message += report_error_info(exception_context)
+        super().__init__(self.message)
+
+
+class ChainedConditionException(SyntaxException):
+    """Exception raised for encountering an expression that chains conditions."""
+
+    def __init__(self, exception_context: ExceptionContext) -> None:
+        self.message = "Chaining conditionals is not allowed"
         self.message += report_error_info(exception_context)
         super().__init__(self.message)

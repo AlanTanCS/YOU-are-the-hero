@@ -1,8 +1,9 @@
 from collections.abc import Callable
 
+from exceptions import type_exception
 from model.ast_nodes import ASTNode
 from model.ast_nodes.collections import ListLiteral
-from model.ast_nodes.primatives import Integer, String
+from model.ast_nodes.primatives import Boolean, Integer, String
 from model.ast_nodes.scene import (
     CastStatement,
     ConditionalStatement,
@@ -12,6 +13,7 @@ from model.ast_nodes.scene import (
     PrintStatement,
     SetStatement,
 )
+from model.ast_nodes.values import ComparisonExpression, ExpressionValue
 from model.context import StatementExecutionContext
 from model.syntax import BooleanLiteral, TypeCasts
 from runtime.resolve_values import resolve_binary_operation, resolve_value
@@ -50,23 +52,26 @@ def handle_conditional(
     assert context.story.scene_info, "Internal Error: No scene info"
     # Merge local and global varaibles to resolve values
     variables = context.story.scene_info.variable_table | context.story.global_variables
-    operands = context.statement.comparison.operands
-    operators = context.statement.comparison.operators
+    comparison = context.statement.comparison.value
 
-    if len(operands) == 1 and operands[0].value == BooleanLiteral.FALSE:
+    # Boolean in expression
+    if isinstance(comparison, ExpressionValue):
+        comparison = comparison.value
+        if not isinstance(comparison, Boolean):
+            raise type_exception.UnexpectedTypeException(
+                context.exception_context, [Boolean.__name__]
+            )
+        comparison = comparison.value
+
+    # Bare boolean
+    if comparison == BooleanLiteral.FALSE:
         return
 
-    for operand in range(1, len(operands)):
-        lhs = operands[operand - 1]
-        if not resolve_binary_operation(
-            lhs,
-            operands[operand],
-            operators[operand - 1],
-            variables,
-            context,
-        ):
-            # Condition failed
-            return
+    if isinstance(comparison, ComparisonExpression) and not resolve_binary_operation(
+        comparison.left, comparison.right, comparison.operator, variables, context
+    ):
+        # Condition failed
+        return
 
     context.statement = context.statement.action
     return context.dispatch(context)
