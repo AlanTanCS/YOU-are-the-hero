@@ -11,7 +11,7 @@ from model.ast_nodes.listnodes import (
     ListSet,
     ListStatement,
 )
-from model.ast_nodes.primatives import Identifier, String
+from model.ast_nodes.primatives import Boolean, Identifier, String
 from model.ast_nodes.values import Value
 from model.context import StatementParseContext
 from model.syntax import ListKeywords
@@ -62,7 +62,7 @@ def parse_list_index(context: StatementParseContext, arg_num: int) -> ListIndex:
 
     if context.line[context.position].type in (Types.INTEGER, Types.VARIABLE):
         source = parse_primative(context.line[context.position])
-        assert not isinstance(source, String)
+        assert not isinstance(source, (String, Boolean))
         context.position += 1
     elif context.line[context.position].type == Types.EXPRESSION_START:
         source = parse_expression(context)

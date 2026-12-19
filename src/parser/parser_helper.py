@@ -16,6 +16,7 @@ def parse_value(
         Types.STRING,
         Types.VARIABLE,
         Types.INTEGER,
+        Types.BOOLEAN,
     ):
         source = parse_primative(context.line[context.position])
         context.position += 1

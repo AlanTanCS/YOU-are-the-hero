@@ -4,13 +4,15 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from model.ast_nodes import ASTNode
+from model.ast_nodes.primatives import Boolean
+from model.ast_nodes.values import Expression
 from model.syntax import GotoType, TypeCasts
 
 if TYPE_CHECKING:
     from model.ast_nodes.entry import EntryAction
     from model.ast_nodes.listnodes import ListStatement
     from model.ast_nodes.primatives import Identifier, Name
-    from model.ast_nodes.values import Comparison, Value
+    from model.ast_nodes.values import Value
 
 
 @dataclass
@@ -55,7 +57,7 @@ class SetStatement(ASTNode):
 
 @dataclass
 class ConditionalStatement(ASTNode):
-    comparison: Comparison
+    comparison: Expression | Boolean
     action: SceneAction
 
 

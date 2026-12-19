@@ -4,26 +4,48 @@ from exceptions import syntax_exception
 from model.ast_nodes.listnodes import ListGet, ListLength
 from model.ast_nodes.values import (
     BinaryExpression,
+    ComparisonExpression,
     Expression,
     ExpressionValue,
     Function,
     UnaryExpression,
 )
 from model.context import StatementParseContext
-from model.syntax import AdditiveOperators, MultiplicationOperators, UnaryOperators
+from model.syntax import (
+    AdditiveOperators,
+    ComparisonOperators,
+    MultiplicationOperators,
+    UnaryOperators,
+)
 from model.value_types import Types
 from parser.primatives import parse_primative
 
 
 def parse_expression(context: StatementParseContext) -> Expression:
-
-    expression = parse_additive_expr(context)
+    expression = parse_comparison_expr(context)
     return Expression(expression)
+
+
+def parse_comparison_expr(
+    context: StatementParseContext,
+) -> UnaryExpression | BinaryExpression | ExpressionValue | ComparisonExpression:
+    left = parse_additive_expr(context)
+    # left = Comparison(parse_additive_expr(context), None, None)
+    if context.position < len(context.line):
+        operator = context.line[context.position]
+        if operator.type in Types.COMPARISON_OPERATOR:
+            context.position += 1
+            right = parse_additive_expr(context)
+            left = ComparisonExpression(
+                left, ComparisonOperators(operator.value), right
+            )
+
+    return left
 
 
 def parse_additive_expr(
     context: StatementParseContext,
-) -> UnaryExpression | BinaryExpression | ExpressionValue:
+) -> UnaryExpression | BinaryExpression | ExpressionValue | ComparisonExpression:
     left = parse_mult_expr(context)
 
     while context.position < len(context.line):
@@ -50,7 +72,7 @@ def parse_additive_expr(
 
 def parse_mult_expr(
     context: StatementParseContext,
-) -> UnaryExpression | BinaryExpression | ExpressionValue:
+) -> UnaryExpression | BinaryExpression | ExpressionValue | ComparisonExpression:
     left = parse_unary_expr(context)
 
     while (
@@ -68,7 +90,7 @@ def parse_mult_expr(
 
 def parse_unary_expr(
     context: StatementParseContext,
-) -> UnaryExpression | ExpressionValue | BinaryExpression:
+) -> UnaryExpression | ExpressionValue | BinaryExpression | ComparisonExpression:
     token = context.line[context.position]
 
     if token.type == Types.UNARY_OPERATOR:
@@ -81,7 +103,7 @@ def parse_unary_expr(
 
 def parse_expr_value(
     context: StatementParseContext,
-) -> UnaryExpression | BinaryExpression | ExpressionValue:
+) -> UnaryExpression | BinaryExpression | ExpressionValue | ComparisonExpression:
     current_token = context.line[context.position]
 
     if current_token.type in (
@@ -102,7 +124,7 @@ def parse_expr_value(
 
     if current_token.type == Types.EXPRESSION_START:
         context.position += 1
-        expression = parse_additive_expr(context)
+        expression = parse_comparison_expr(context)
 
         if (
             context.position >= len(context.line)

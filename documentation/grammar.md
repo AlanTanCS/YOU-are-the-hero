@@ -29,13 +29,14 @@ list_remove             = "REMOVE", ( identifier | list_literal ), list_index ;
 list_length             = "LENGTH", ( identifier | list_literal ) ;
 
 function                = "LIST.", list_get | "LIST.", list_length | cast_statement ;
-expression              = "(", [ additive_expression ], ")" ;
+expression              = "(", [ comparison_expression ], ")" ;
+comparison_expression   = additive_expression, [ comparison_operator, additive_expression ] ;
 additive_expression     = mult_expression, { arithmetic_operator, mult_expression } ;
 mult_expression         = unary_expression, { multiplication_operator, unary_expression } ;
 unary_expression        = "-", unary_expression | value ;
 expression_value        = string | integer | identifier | expression | function | boolean ;
 value                   = string | integer | identifier | list_literal | expression | unary_expression | boolean ;
-comparison              = value, comparison_operator, value, { comparison_operator, value } ;
+comparison              = boolean | expression ;
 
 name_list               = "[", [ name, { ",", name } ], "]" ;
 list_literal            = "[", [ value, { ",", value } ], "]" ;

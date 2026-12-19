@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 
 from model.ast_nodes import ASTNode
 from model.ast_nodes.primatives import Boolean, Null
-from model.ast_nodes.scene import CastStatement
 from model.syntax import (
     AdditiveOperators,
     ComparisonOperators,
@@ -17,6 +16,7 @@ if TYPE_CHECKING:
     from model.ast_nodes.collections import ListLiteral
     from model.ast_nodes.listnodes import ListGet, ListLength
     from model.ast_nodes.primatives import Identifier, Integer, String
+    from model.ast_nodes.scene import CastStatement
 
 
 @dataclass
@@ -26,19 +26,38 @@ class Function(ASTNode):
 
 @dataclass
 class Expression(ASTNode):
-    value: ExpressionValue | UnaryExpression | BinaryExpression | Null
+    value: (
+        ExpressionValue
+        | UnaryExpression
+        | BinaryExpression
+        | ComparisonExpression
+        | Null
+    )
+
+
+@dataclass
+class ComparisonExpression(ASTNode):
+    left: UnaryExpression | BinaryExpression | ExpressionValue | ComparisonExpression
+    operator: ComparisonOperators
+    right: UnaryExpression | BinaryExpression | ExpressionValue | ComparisonExpression
 
 
 @dataclass
 class BinaryExpression(ASTNode):
-    left: UnaryExpression | BinaryExpression | ExpressionValue
+    left: UnaryExpression | BinaryExpression | ExpressionValue | ComparisonExpression
     operator: AdditiveOperators | MultiplicationOperators
-    right: UnaryExpression | BinaryExpression | ExpressionValue
+    right: UnaryExpression | BinaryExpression | ExpressionValue | ComparisonExpression
 
 
 @dataclass
 class UnaryExpression(ASTNode):
-    value: UnaryExpression | Value | ExpressionValue | BinaryExpression
+    value: (
+        UnaryExpression
+        | Value
+        | ExpressionValue
+        | BinaryExpression
+        | ComparisonExpression
+    )
     operator: UnaryOperators
 
 
@@ -58,9 +77,3 @@ class Value(ASTNode):
         | UnaryExpression
         | Boolean
     )
-
-
-@dataclass
-class Comparison(ASTNode):
-    operands: list[Value]
-    operators: list[ComparisonOperators]

@@ -1,11 +1,10 @@
 from collections.abc import Callable
-from tkinter import Variable
 from typing import NoReturn, cast
 
 from exceptions import argument_exception, syntax_exception, type_exception
 from model.ast_nodes.entry import EntryAction
 from model.ast_nodes.listnodes import ListStatement
-from model.ast_nodes.primatives import Boolean, Identifier, Integer, Name, String
+from model.ast_nodes.primatives import Boolean, Identifier, Name
 from model.ast_nodes.scene import (
     CastStatement,
     ConditionalStatement,
@@ -17,11 +16,10 @@ from model.ast_nodes.scene import (
     SceneAction,
     SetStatement,
 )
-from model.ast_nodes.values import Comparison, Expression
+from model.ast_nodes.values import Expression
 from model.context import StatementParseContext
-from model.syntax import ComparisonOperators, SceneKeywords, TypeCasts
+from model.syntax import SceneKeywords, TypeCasts
 from model.value_types import Types
-from parser.expressions import parse_expression
 from parser.parser_helper import parse_identifier, parse_value
 from parser.primatives import parse_primative
 
@@ -53,51 +51,22 @@ def parse_print(context: StatementParseContext) -> PrintStatement:
 
 
 def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
-    operands = []
-    operators = []
-    then_found = False
-    while context.position < len(context.line):
-        if context.line[context.position].value == SceneKeywords.THEN:
-            then_found = True
-            context.position += 1
-            break
-        else:
-            if context.line[context.position].type in Types.COMPARISON_OPERATOR:
-                operators.append(
-                    ComparisonOperators(context.line[context.position].value)
-                )
-            elif context.line[context.position].type == Types.EXPRESSION_START:
-                expr = parse_expression(context)
-                operands.append(expr)
-                continue
-            elif context.line[context.position].type in (
-                Types.INTEGER,
-                Types.STRING,
-                Types.VARIABLE,
-                Types.BOOLEAN,
-            ):
-                operands.append(parse_primative(context.line[context.position]))
-            else:
-                raise type_exception.UnexpectedTypeException(
-                    context.exception_context,
-                    [
-                        Integer.__name__,
-                        String.__name__,
-                        Variable.__name__,
-                        Expression.__name__,
-                    ],
-                )
-        context.position += 1
+    condition = parse_value(context)
 
-    if len(operands) != len(operators) + 1:
-        raise syntax_exception.InvalidConditionException(context.exception_context)
-
-    if len(operands) == 1 and not isinstance(operands[0], Boolean):
-        raise syntax_exception.InvalidConditionException(context.exception_context)
-
-    if not then_found:
+    if context.line[context.position].value != SceneKeywords.THEN:
         raise syntax_exception.MissingKeywordException(
             context.exception_context, SceneKeywords.THEN
+        )
+    context.position += 1
+
+    # TODO hacky way to check for brackets
+
+    if (
+        context.line.pop(context.position).type != Types.EXPRESSION_START
+        or context.line.pop().type != Types.EXPRESSION_END
+    ):
+        raise type_exception.UnexpectedTypeException(
+            context.exception_context, [Expression.__name__]
         )
 
     if context.line[context.position].type not in Types.KEYWORD:
@@ -105,13 +74,15 @@ def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
             context.exception_context, context.line[context.position].value
         )
 
-    # Consume "Then"
     namespace = context.line[context.position].namespace
     assert namespace, "Internal error: Cannot have a keyword without a namespace"
     action = context.dispatch[namespace](context)
 
-    return ConditionalStatement(
-        Comparison(operands, operators), cast(SceneAction, action)
+    if isinstance(condition.value, (Boolean, Expression)):
+        return ConditionalStatement(condition.value, cast(SceneAction, action))
+
+    raise type_exception.UnexpectedTypeException(
+        context.exception_context, [Boolean.__name__, Expression.__name__]
     )
 
 
