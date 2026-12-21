@@ -109,8 +109,8 @@ def parse_if_then(context: StatementParseContext) -> ConditionalStatement:
     assert namespace, "Internal error: Cannot have a keyword without a namespace"
     action = context.dispatch[namespace](context)
 
-    if isinstance(condition.value, (Boolean, Expression)):
-        return ConditionalStatement(condition.value, cast(SceneAction, action))
+    if isinstance(value, (Boolean, Expression)):
+        return ConditionalStatement(value, cast(SceneAction, action))
 
     raise type_exception.UnexpectedTypeException(
         context.exception_context, [Boolean.__name__, Expression.__name__]
@@ -197,7 +197,26 @@ def parse_for(context: StatementParseContext) -> ForStatement:
 
 
 def parse_while(context: StatementParseContext) -> WhileStatement:
-    pass
+
+    condition = parse_value(context)
+
+    value = condition.value
+
+    if isinstance(value, Expression):
+        inner_value = value.value
+
+        if not isinstance(inner_value, (ComparisonExpression, ExpressionValue)):
+            raise syntax_exception.InvalidConditionException(context.exception_context)
+
+        if isinstance(inner_value, ExpressionValue) and not isinstance(
+            inner_value.value, Boolean
+        ):
+            raise syntax_exception.InvalidConditionException(context.exception_context)
+
+    elif not isinstance(value, Boolean):
+        raise syntax_exception.InvalidConditionException(context.exception_context)
+
+    return WhileStatement(value)
 
 
 def parse_end(context: StatementParseContext) -> EndStatement:

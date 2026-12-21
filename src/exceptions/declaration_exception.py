@@ -31,3 +31,21 @@ class AlreadyDeclaredException(DeclarationException):
         self.message = f"Cannot redeclare {keyword} more than once"
         self.message += report_error_info(exception_context)
         super().__init__(self.message)
+
+
+class NoEndUsedWithLoop(DeclarationException):
+    """Exception raised for declaration of loop without a corresponding END statement"""
+
+    def __init__(self, exception_context: ExceptionContext) -> None:
+        self.message = "There is no END with the associated loop"
+        self.message += report_error_info(exception_context)
+        super().__init__(self.message)
+
+
+class NoLoopUsedWithEnd(DeclarationException):
+    """Exception raised for declaration of END without a corresponding loop statement"""
+
+    def __init__(self, exception_context: ExceptionContext) -> None:
+        self.message = "There is no loop with the associated END"
+        self.message += report_error_info(exception_context)
+        super().__init__(self.message)

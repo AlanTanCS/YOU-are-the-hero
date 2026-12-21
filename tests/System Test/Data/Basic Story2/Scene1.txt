@@ -1,10 +1,14 @@
 FOR test FROM 1 TO 5
-    FOR test2 FROM 1 TO 5
-        PRINT ("test" + (CAST test STRING))
-        PRINT ("nested" + (CAST test2 STRING))
-    END
+    PRINT "working"
+    IF (test == 2) THEN (GOTO NODE setup)
 END
-// NODE setup
+
+PRINT "SKIPPED"
+
+FOR test2 FROM 1 TO 5
+    NODE setup
+    PRINT "THIS WORKING????"
+END
 // INPUT choice
 // IF choice == 1 THEN GOTO NODE setup
 

@@ -40,7 +40,12 @@ class StoryEngine:
             raise RuntimeError("Internal error: Statement has no associated file")
         exception_context = ExceptionContext(statement.file, statement.line_number)
         execution_context = StatementExecutionContext(
-            exception_context, self.story, statement.statement, self.loop_stack, handle
+            exception_context,
+            self.story,
+            statement.statement,
+            self.loop_stack,
+            self.statement_number,
+            handle,
         )
         return handle(execution_context)
 
@@ -126,6 +131,7 @@ class StoryEngine:
                     Path(scene.file).stem,
                     scene.scene_statements,
                     scene_visitor.state.node_table,
+                    scene_visitor.state.loop_table,
                     scene_visitor.state.variable_table,
                 )
             )

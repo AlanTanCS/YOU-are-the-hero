@@ -12,6 +12,7 @@ class SceneInfo:
     scene_name: str
     statements: Sequence[EntryStatement | ListStatement | SceneStatement]
     node_table: dict[str, int]
+    loop_table: dict[int, int]
     variable_table: dict[str, ASTNode] = field(default_factory=dict)
 
 

@@ -85,7 +85,7 @@ class ForStatement(ASTNode):
 
 @dataclass
 class WhileStatement(ASTNode):
-    pass
+    comparison: Expression | Boolean
 
 
 @dataclass

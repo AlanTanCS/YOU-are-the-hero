@@ -25,19 +25,20 @@ class StatementExecutionContext(Generic[T]):
     story: Story
     statement: T
     loop_stack: list
+    statement_number: int
     dispatch: Callable[[StatementExecutionContext], None | ASTNode | int | str]
 
 
 @dataclass
 class ForContext:
-    line_number: int
+    statement_number: int
     variable: str
     end: Integer
 
 
 @dataclass
 class WhileContext:
-    line_number: int
+    statement_number: int
     condition: Expression | Boolean
 
 
@@ -57,10 +58,12 @@ class StatementParseContext:
 
 @dataclass
 class StatementSemanticContext:
+    statement_number = -1
     global_declarations: dict[str, list[int]] = field(default_factory=dict)
     scene_list: list[str] = field(default_factory=list)
     combat_list: list[str] = field(default_factory=list)
     global_variable_table: dict[str, ASTNode] = field(default_factory=dict)
     node_table: dict[str, int] = field(default_factory=dict)
     variable_table: dict[str, ASTNode] = field(default_factory=dict)
+    loop_table: dict[int, int] = field(default_factory=dict)
     dispatcher: SemanticDispatcher | None = None

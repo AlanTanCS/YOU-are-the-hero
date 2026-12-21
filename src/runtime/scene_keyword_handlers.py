@@ -87,11 +87,19 @@ def handle_goto(context: StatementExecutionContext) -> int | str:
 
     type = context.statement.type
     target = context.statement.target.value
+    loop_table = context.story.scene_info.loop_table
 
     if type == GotoType.SCENE:
         return target
     if type == GotoType.NODE:
-        return context.story.scene_info.node_table[target]
+        new_loop_stack = []
+        new_pos = context.story.scene_info.node_table[target]
+        for loop in context.loop_stack:
+            if loop.statement_number < new_pos < loop_table[loop.statement_number]:
+                # Jumped somewhere in the same loop
+                new_loop_stack.append(loop)
+        context.loop_stack[:] = new_loop_stack
+        return new_pos
 
     raise RuntimeError("Internal Error: Cannot execute GOTO without a NODE or a SCENE")
 
@@ -148,20 +156,56 @@ def handle_for(context: StatementExecutionContext) -> None:
     )
 
     context.story.scene_info.variable_table[target] = start
-    loop_context = ForContext(context.statement.line_number, target, end)
+    loop_context = ForContext(context.statement_number, target, end)
 
     context.loop_stack.append(loop_context)
 
 
-def handle_while(context: StatementExecutionContext) -> None:
-    pass
+def handle_while(context: StatementExecutionContext) -> None | int:
+    assert context.story.scene_info, "Internal Error: No scene info"
+    # Merge local and global varaibles to resolve values
+    variables = context.story.scene_info.variable_table | context.story.global_variables
+    loop_table = context.story.scene_info.loop_table
+    comparison = context.statement.comparison.value
+
+    # First condition failed
+
+    # Boolean in expression
+    if isinstance(comparison, ExpressionValue):
+        comparison = comparison.value
+        if not isinstance(comparison, Boolean):
+            raise type_exception.UnexpectedTypeException(
+                context.exception_context, [Boolean.__name__]
+            )
+        comparison = comparison.value
+
+    # Bare boolean
+    if comparison == BooleanLiteral.FALSE:
+        # failed = True
+        return loop_table[context.statement_number]
+
+    if isinstance(comparison, ComparisonExpression) and not resolve_binary_operation(
+        comparison.left, comparison.right, comparison.operator, variables, context
+    ):
+        # Condition failed
+        return loop_table[context.statement_number]
+
+    loop_context = WhileContext(
+        context.statement_number, context.statement.comparison.value
+    )
+    context.loop_stack.append(loop_context)
 
 
 def handle_end(context: StatementExecutionContext) -> int | None:
+    if len(context.loop_stack) == 0:
+        # Loop stack not created, loop should be skipped
+        return
     assert context.story.scene_info, "Internal Error: No scene info"
+    variables = context.story.scene_info.variable_table | context.story.global_variables
+
     condition = False
     current_scope = context.loop_stack[-1]
-    # print(context.loop_stack)
+
     if isinstance(current_scope, ForContext):
         # Is for loop
         target = current_scope.variable
@@ -174,11 +218,31 @@ def handle_end(context: StatementExecutionContext) -> int | None:
 
     if isinstance(current_scope, WhileContext):
         # Is while loop
-        pass
+        comparison = current_scope.condition
+        # Boolean in expression
+        if isinstance(comparison, ExpressionValue):
+            comparison = comparison.value
+            if not isinstance(comparison, Boolean):
+                raise type_exception.UnexpectedTypeException(
+                    context.exception_context, [Boolean.__name__]
+                )
+            comparison = comparison.value
+
+        # Bare boolean
+        if comparison == BooleanLiteral.FALSE:
+            condition = True
+
+        if isinstance(
+            comparison, ComparisonExpression
+        ) and not resolve_binary_operation(
+            comparison.left, comparison.right, comparison.operator, variables, context
+        ):
+            # Condition failed
+            condition = True
 
     if not condition:
         # Condition not passed
-        return current_scope.line_number
+        return current_scope.statement_number + 1
 
     # Condition passed, pop from stack
     context.loop_stack.pop()
@@ -202,7 +266,6 @@ keyword_table: dict[
 def handle_scene_keyword(
     context: StatementExecutionContext,
 ) -> None | ASTNode | int | str:
-    # TODO Add Cast statement
     # Remove the outer SceneAction
     context.statement = context.statement.action
     return keyword_table[type(context.statement)](context)
