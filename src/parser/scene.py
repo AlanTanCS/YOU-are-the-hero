@@ -8,6 +8,8 @@ from model.ast_nodes.primatives import Boolean, Identifier, Name
 from model.ast_nodes.scene import (
     CastStatement,
     ConditionalStatement,
+    EndStatement,
+    ForStatement,
     GotoStatement,
     GotoType,
     InputStatement,
@@ -15,12 +17,13 @@ from model.ast_nodes.scene import (
     PrintStatement,
     SceneAction,
     SetStatement,
+    WhileStatement,
 )
 from model.ast_nodes.values import ComparisonExpression, Expression, ExpressionValue
 from model.context import StatementParseContext
 from model.syntax import SceneKeywords, TypeCasts
 from model.value_types import Types
-from parser.parser_helper import parse_identifier, parse_value
+from parser.parser_helper import parse_identifier, parse_number, parse_value
 from parser.primatives import parse_primative
 
 
@@ -169,9 +172,53 @@ def parse_cast(context: StatementParseContext) -> CastStatement:
     return CastStatement(target, type)
 
 
+def parse_for(context: StatementParseContext) -> ForStatement:
+    target = parse_identifier(context)
+
+    # Consume FROM
+    if context.line[context.position].value != SceneKeywords.FROM:
+        raise syntax_exception.MissingKeywordException(
+            context.exception_context, SceneKeywords.FROM
+        )
+    context.position += 1
+
+    start = parse_number(context, 1)
+
+    # Consume THEN
+    if context.line[context.position].value != SceneKeywords.TO:
+        raise syntax_exception.MissingKeywordException(
+            context.exception_context, SceneKeywords.TO
+        )
+    context.position += 1
+
+    end = parse_number(context, 1)
+
+    return ForStatement(target, start, end)
+
+
+def parse_while(context: StatementParseContext) -> WhileStatement:
+    pass
+
+
+def parse_end(context: StatementParseContext) -> EndStatement:
+    return EndStatement()
+
+
 def parse_then(context: StatementParseContext) -> NoReturn:
     raise syntax_exception.InvalidKeywordException(
         context.exception_context, SceneKeywords.THEN
+    )
+
+
+def parse_from(context: StatementParseContext) -> NoReturn:
+    raise syntax_exception.InvalidKeywordException(
+        context.exception_context, SceneKeywords.FROM
+    )
+
+
+def parse_to(context: StatementParseContext) -> NoReturn:
+    raise syntax_exception.InvalidKeywordException(
+        context.exception_context, SceneKeywords.TO
     )
 
 
@@ -187,7 +234,10 @@ keyword_table: dict[
         | EntryAction
         | ListStatement
         | NodeDeclaration
-        | CastStatement,
+        | CastStatement
+        | ForStatement
+        | WhileStatement
+        | EndStatement,
     ],
 ] = {
     SceneKeywords.NODE: parse_node,
@@ -198,6 +248,11 @@ keyword_table: dict[
     SceneKeywords.SET: parse_set,
     SceneKeywords.THEN: parse_then,
     SceneKeywords.CAST: parse_cast,
+    SceneKeywords.FOR: parse_for,
+    SceneKeywords.FROM: parse_from,
+    SceneKeywords.TO: parse_to,
+    SceneKeywords.WHILE: parse_while,
+    SceneKeywords.END: parse_end,
 }
 
 

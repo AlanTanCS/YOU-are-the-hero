@@ -5,7 +5,12 @@ from exceptions import ExceptionContext
 from model.ast_nodes.entry import EntryStatement
 from model.ast_nodes.listnodes import ListStatement
 from model.ast_nodes.scene import SceneStatement
-from model.context import StatementExecutionContext, StatementSemanticContext
+from model.context import (
+    ForContext,
+    StatementExecutionContext,
+    StatementSemanticContext,
+    WhileContext,
+)
 from model.story import SceneInfo, Story
 from model.syntax import Namespace
 from parser import parse_scene
@@ -19,6 +24,7 @@ class StoryEngine:
     def __init__(self, story: Story) -> None:
         self.statement_number = 0
         self.story = story
+        self.loop_stack: list[ForContext | WhileContext] = []
 
     def set_scene(self, scene_info: SceneInfo) -> None:
         self.story.scene_info = scene_info
@@ -34,7 +40,7 @@ class StoryEngine:
             raise RuntimeError("Internal error: Statement has no associated file")
         exception_context = ExceptionContext(statement.file, statement.line_number)
         execution_context = StatementExecutionContext(
-            exception_context, self.story, statement.statement, handle
+            exception_context, self.story, statement.statement, self.loop_stack, handle
         )
         return handle(execution_context)
 

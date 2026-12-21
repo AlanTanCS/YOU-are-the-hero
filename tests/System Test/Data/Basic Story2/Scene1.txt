@@ -1,4 +1,9 @@
-IF ("1 == 2") THEN (PRINT "Hello")
+FOR test FROM 1 TO 5
+    FOR test2 FROM 1 TO 5
+        PRINT ("test" + (CAST test STRING))
+        PRINT ("nested" + (CAST test2 STRING))
+    END
+END
 // NODE setup
 // INPUT choice
 // IF choice == 1 THEN GOTO NODE setup

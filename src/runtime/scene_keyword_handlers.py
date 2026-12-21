@@ -1,4 +1,6 @@
 from collections.abc import Callable
+from copy import copy
+from typing import cast
 
 from exceptions import type_exception
 from model.ast_nodes import ASTNode
@@ -7,14 +9,17 @@ from model.ast_nodes.primatives import Boolean, Integer, String
 from model.ast_nodes.scene import (
     CastStatement,
     ConditionalStatement,
+    EndStatement,
+    ForStatement,
     GotoStatement,
     GotoType,
     InputStatement,
     PrintStatement,
     SetStatement,
+    WhileStatement,
 )
 from model.ast_nodes.values import ComparisonExpression, ExpressionValue
-from model.context import StatementExecutionContext
+from model.context import ForContext, StatementExecutionContext, WhileContext
 from model.syntax import BooleanLiteral, TypeCasts
 from runtime.resolve_values import resolve_binary_operation, resolve_value
 
@@ -129,6 +134,56 @@ def handle_cast(context: StatementExecutionContext) -> ASTNode:
         raise ValueError(f"Unsupported cast type: {context.statement.type}")
 
 
+def handle_for(context: StatementExecutionContext) -> None:
+    assert context.story.scene_info, "Internal Error: No scene info"
+    variables = context.story.scene_info.variable_table | context.story.global_variables
+
+    target = context.statement.target.value
+    # Copy to not mutate when incrementing
+    start = copy(resolve_value(context.statement.start, variables, context))
+    end = resolve_value(context.statement.end, variables, context)
+
+    assert isinstance(start, Integer) and isinstance(end, Integer), (
+        "Internal error: Parsed non-integer"
+    )
+
+    context.story.scene_info.variable_table[target] = start
+    loop_context = ForContext(context.statement.line_number, target, end)
+
+    context.loop_stack.append(loop_context)
+
+
+def handle_while(context: StatementExecutionContext) -> None:
+    pass
+
+
+def handle_end(context: StatementExecutionContext) -> int | None:
+    assert context.story.scene_info, "Internal Error: No scene info"
+    condition = False
+    current_scope = context.loop_stack[-1]
+    # print(context.loop_stack)
+    if isinstance(current_scope, ForContext):
+        # Is for loop
+        target = current_scope.variable
+        end = current_scope.end
+        variable = context.story.scene_info.variable_table[target]
+        variable = cast(Integer, variable)
+        variable.value += 1
+        if end.value < variable.value:
+            condition = True
+
+    if isinstance(current_scope, WhileContext):
+        # Is while loop
+        pass
+
+    if not condition:
+        # Condition not passed
+        return current_scope.line_number
+
+    # Condition passed, pop from stack
+    context.loop_stack.pop()
+
+
 keyword_table: dict[
     type[(ASTNode)], Callable[[StatementExecutionContext], None | ASTNode | int | str]
 ] = {
@@ -138,6 +193,9 @@ keyword_table: dict[
     InputStatement: handle_input,
     SetStatement: handle_set,
     CastStatement: handle_cast,
+    ForStatement: handle_for,
+    WhileStatement: handle_while,
+    EndStatement: handle_end,
 }
 
 

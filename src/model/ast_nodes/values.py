@@ -77,3 +77,8 @@ class Value(ASTNode):
         | UnaryExpression
         | Boolean
     )
+
+
+@dataclass
+class Number(ASTNode):
+    number: Integer | Expression | Identifier

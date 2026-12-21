@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 from model.ast_nodes import ASTNode
 from model.ast_nodes.primatives import Boolean
-from model.ast_nodes.values import Expression
+from model.ast_nodes.values import Expression, Number
 from model.syntax import GotoType, TypeCasts
 
 if TYPE_CHECKING:
@@ -31,6 +31,9 @@ class SceneAction(ASTNode):
         | CastStatement
         | EntryAction
         | ListStatement
+        | ForStatement
+        | WhileStatement
+        | EndStatement
     )
 
 
@@ -71,3 +74,20 @@ class GotoStatement(ASTNode):
 class CastStatement(ASTNode):
     target: Value
     type: TypeCasts
+
+
+@dataclass
+class ForStatement(ASTNode):
+    target: Identifier
+    start: Number
+    end: Number
+
+
+@dataclass
+class WhileStatement(ASTNode):
+    pass
+
+
+@dataclass
+class EndStatement(ASTNode):
+    pass

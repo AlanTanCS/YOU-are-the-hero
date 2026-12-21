@@ -12,6 +12,11 @@ class SceneKeywords(StrEnum):
     SCENE = "SCENE"
     COMBAT = "COMBAT"
     CAST = "CAST"
+    FOR = "FOR"
+    FROM = "FROM"
+    TO = "TO"
+    WHILE = "WHILE"
+    END = "END"
 
 
 class EntryKeywords(StrEnum):

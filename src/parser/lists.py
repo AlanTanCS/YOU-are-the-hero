@@ -4,21 +4,19 @@ from exceptions import argument_exception, type_exception
 from model.ast_nodes.collections import ListLiteral
 from model.ast_nodes.listnodes import (
     ListGet,
-    ListIndex,
     ListInsert,
     ListLength,
     ListRemove,
     ListSet,
     ListStatement,
 )
-from model.ast_nodes.primatives import Boolean, Identifier, String
-from model.ast_nodes.values import Value
+from model.ast_nodes.primatives import Identifier
+from model.ast_nodes.values import Number, Value
 from model.context import StatementParseContext
 from model.syntax import ListKeywords
 from model.value_types import Types
 from parser.collections import parse_list_literal
-from parser.expressions import parse_expression
-from parser.parser_helper import parse_value
+from parser.parser_helper import parse_number, parse_value
 from parser.primatives import parse_primative
 
 
@@ -50,42 +48,22 @@ def parse_target(
     return target
 
 
-def parse_list_index(context: StatementParseContext, arg_num: int) -> ListIndex:
-
-    if (
-        len(context.line) <= context.position
-        or context.line[context.position].type == Types.EXPRESSION_END
-    ):
-        raise argument_exception.InvalidNumberOfArgumentsException(
-            context.exception_context, arg_num, 1
-        )
-
-    if context.line[context.position].type in (Types.INTEGER, Types.VARIABLE):
-        source = parse_primative(context.line[context.position])
-        assert not isinstance(source, (String, Boolean))
-        context.position += 1
-    elif context.line[context.position].type == Types.EXPRESSION_START:
-        source = parse_expression(context)
-
-    return ListIndex(source)
-
-
 def parse_target_index(
     context: StatementParseContext, arg_num: int
-) -> tuple[Identifier | ListLiteral, ListIndex]:
+) -> tuple[Identifier | ListLiteral, Number]:
     target = parse_target(context, arg_num)
 
-    index = parse_list_index(context, arg_num)
+    index = parse_number(context, arg_num)
 
     return target, index
 
 
 def parse_target_index_source(
     context: StatementParseContext, arg_num: int
-) -> tuple[Identifier | ListLiteral, ListIndex, Value]:
+) -> tuple[Identifier | ListLiteral, Number, Value]:
     target = parse_target(context, arg_num)
 
-    index = parse_list_index(context, arg_num)
+    index = parse_number(context, arg_num)
 
     source = parse_value(context)
 

@@ -8,7 +8,9 @@ from exceptions import ExceptionContext
 from model.ast_nodes import ASTNode
 from model.ast_nodes.entry import EntryAction
 from model.ast_nodes.listnodes import ListStatement
+from model.ast_nodes.primatives import Boolean, Integer
 from model.ast_nodes.scene import NodeDeclaration, SceneAction
+from model.ast_nodes.values import Expression
 from model.story import Story
 from model.story_token import Token
 from model.syntax import Namespace
@@ -22,7 +24,21 @@ class StatementExecutionContext(Generic[T]):
     exception_context: ExceptionContext
     story: Story
     statement: T
+    loop_stack: list
     dispatch: Callable[[StatementExecutionContext], None | ASTNode | int | str]
+
+
+@dataclass
+class ForContext:
+    line_number: int
+    variable: str
+    end: Integer
+
+
+@dataclass
+class WhileContext:
+    line_number: int
+    condition: Expression | Boolean
 
 
 @dataclass

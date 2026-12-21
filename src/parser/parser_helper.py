@@ -1,7 +1,7 @@
-from exceptions import type_exception
+from exceptions import argument_exception, type_exception
 from model.ast_nodes.collections import ListLiteral
-from model.ast_nodes.primatives import Identifier, Integer, String
-from model.ast_nodes.values import Expression, UnaryExpression, Value
+from model.ast_nodes.primatives import Boolean, Identifier, Integer, String
+from model.ast_nodes.values import Expression, Number, UnaryExpression, Value
 from model.context import StatementParseContext
 from model.value_types import Types
 from parser.collections import parse_list_literal
@@ -55,3 +55,23 @@ def parse_identifier(
     raise type_exception.UnexpectedTypeException(
         context.exception_context, [Identifier.__name__]
     )
+
+
+def parse_number(context: StatementParseContext, arg_num: int) -> Number:
+
+    if (
+        len(context.line) <= context.position
+        or context.line[context.position].type == Types.EXPRESSION_END
+    ):
+        raise argument_exception.InvalidNumberOfArgumentsException(
+            context.exception_context, arg_num, 1
+        )
+
+    if context.line[context.position].type in (Types.INTEGER, Types.VARIABLE):
+        source = parse_primative(context.line[context.position])
+        assert not isinstance(source, (String, Boolean))
+        context.position += 1
+    elif context.line[context.position].type == Types.EXPRESSION_START:
+        source = parse_expression(context)
+
+    return Number(source)

@@ -10,6 +10,7 @@ from model.ast_nodes.values import (
     Expression,
     ExpressionValue,
     Function,
+    Number,
     UnaryExpression,
     Value,
 )
@@ -172,6 +173,8 @@ def resolve_value(
     symbol_table: dict,
     context: StatementExecutionContext,
 ) -> Integer | String | ListLiteral | Boolean:
+    if isinstance(root, Number):
+        root = root.number
     if isinstance(root, Identifier):
         if root.value not in symbol_table:
             raise variable_exception.VariableNotSetException(

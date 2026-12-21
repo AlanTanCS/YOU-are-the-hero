@@ -10,8 +10,8 @@ combat_list             = "COMBAT_LIST", name_list ;
 global_declaration      = "GLOBAL", identifier, value ;
 
 scene_statement         = node_declaration | scene_action | comment ;
-scene_action            = print_statement | input_statement | set_statement | conditional_statement | goto_statement
-                        | cast_statement | "ENTRY.", entry_action | "LIST.", list_statement ;
+scene_action            = print_statement | input_statement | set_statement | conditional_statement | goto_statement | cast_statement
+                        | for_statement | while_statement | end_statement | "ENTRY.", entry_action | "LIST.", list_statement ;
 node_declaration        = "NODE", name ;
 print_statement         = "PRINT", value ;
 input_statement         = "INPUT", identifier ;
@@ -19,6 +19,11 @@ set_statement           = "SET", identifier, value ;
 conditional_statement   = "IF", comparison, "THEN", scene_action ;
 goto_statement          = "GOTO", ("NODE" | "SCENE" | "COMBAT"), name ;
 cast_statement          = "CAST", value, type ;
+for_statement           = "FOR", identifier, "FROM", ( integer | identifier | expression ),
+                          "TO", ( integer | identifier | expression ) ;
+while_statement         = "WHILE", comparison ;
+end_statement           = "END" ;
+
 
 list_statement          = list_get | list_set | list_insert | list_remove | list_length ;
 list_index              = integer | identifier | expression ;
