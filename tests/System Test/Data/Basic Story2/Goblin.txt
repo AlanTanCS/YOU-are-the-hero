@@ -1,0 +1,30 @@
+// STATS -> No block is needed.
+SCENE.SET hp 100
+SCENE.SET atk 10
+
+RULES
+// Define rules of the fight this will loop until victory condition is met, checked at the end of each loop.
+    ATTACK
+    GOBLIN2.ATTACK // Another enemy file
+    PLAYER.ATTACK
+END
+
+ATTACK
+// Define enemy attack here
+    SCENE.SET playerhp (playerhp - 1)
+END
+
+PLAYER
+// Define player attack here
+    SCENE.SET hp (hp - atk)
+END
+
+OUTCOME
+// Always executed after a victory is achieved
+    SCENE.SET gold (gold + 5)
+END
+
+FINISH
+// Define a condition to finish the fight
+    hp <= 0
+END
